@@ -280,6 +280,9 @@ class Config {
 		// Mail address obfuscation
 		self::set('AM_MAIL_OBFUSCATION_ENABLED', true);
 
+		// HTML minification
+		self::set('AM_HTML_MINIFICATION_ENABLED', true);
+
 		// Enable open_basedir restriction
 		self::set('AM_OPEN_BASEDIR_ENABLED', true);
 

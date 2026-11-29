@@ -111,8 +111,7 @@ class PostProcessor {
 		$output = $this->addCacheBustingTimestamps($output);
 		$output = URLProcessor::resolveUrls($output, 'absoluteUrlToRoot');
 
-		// Keep the output readable for debugging.
-		return AM_DEBUG_ENABLED ? $output : Minify::html($output);
+		return (AM_DEBUG_ENABLED || !AM_HTML_MINIFICATION_ENABLED) ? $output : Minify::html($output);
 	}
 
 	/**
