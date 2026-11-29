@@ -210,8 +210,8 @@ class Config {
 		// Define AM_BASE_INDEX as the prefix for all page URLs.
 		self::set('AM_BASE_INDEX', AM_BASE_URL . AM_INDEX);
 
-		// An optional base protocol/domain combination for the sitemap.xml in case of being behind a proxy.
-		// It also pins the host of the URLs in the sitemap.xml, which otherwise is taken from the request that rebuilds the cache.
+		// An optional base protocol/domain combination for the sitemap.xml and robots.txt in case of being behind a proxy.
+		// It also pins the host of the URLs in both files, which otherwise is taken from the current request.
 		self::set('AM_BASE_SITEMAP', '');
 
 		// Session cookie name salt that can be used to trigger a sign-out-all.
@@ -279,6 +279,9 @@ class Config {
 
 		// Mail address obfuscation
 		self::set('AM_MAIL_OBFUSCATION_ENABLED', true);
+
+		// HTML minification
+		self::set('AM_HTML_MINIFICATION_ENABLED', true);
 
 		// Enable open_basedir restriction
 		self::set('AM_OPEN_BASEDIR_ENABLED', true);

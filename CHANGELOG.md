@@ -1,8 +1,17 @@
 # Changelog
 
-## [v2.0.0-beta.73](https://github.com/marcantondahmen/automad/commit/1df2e6c9ec3a6c9b440fa036bd533ef4e72f25c8)
+## [v2.0.0-beta.74](https://github.com/marcantondahmen/automad/commit/6aab01d85178d79d682c44a422627462179b9075)
 
-Sat, 21 Nov 2026 13:42:12 +0100
+Sun, 29 Nov 2026 18:15:58 +0100
+
+### New Features
+
+- minify rendered page html ([d452dde15](https://github.com/marcantondahmen/automad/commit/d452dde150f6f81174ccf61beef00aedca4b7e90))
+- update standard lite theme ([b7e409297](https://github.com/marcantondahmen/automad/commit/b7e4092979c7e5ebc1648c38ca445c4239b9a85f))
+
+## [v2.0.0-beta.73](https://github.com/marcantondahmen/automad/commit/164dc2fcdbf0a84ef1d0f0e3289ad1633b240a59)
+
+Sat, 21 Nov 2026 13:58:11 +0100
 
 ### Bugfixes
 
