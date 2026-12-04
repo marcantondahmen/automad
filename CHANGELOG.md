@@ -1,8 +1,18 @@
 # Changelog
 
-## [v2.0.0-beta.74](https://github.com/marcantondahmen/automad/commit/6aab01d85178d79d682c44a422627462179b9075)
+## [v2.0.0-beta.75](https://github.com/marcantondahmen/automad/commit/71622a62232623d77d9856a5374ff77d715742b5)
 
-Sun, 29 Nov 2026 18:15:58 +0100
+Fri, 4 Dec 2026 20:44:40 +0100
+
+### New Features
+
+- update demo content ([71622a622](https://github.com/marcantondahmen/automad/commit/71622a62232623d77d9856a5374ff77d715742b5))
+- update standard lite theme ([e4fe4f5b3](https://github.com/marcantondahmen/automad/commit/e4fe4f5b33e8b0fc2cbffef3aa1ee02adf199e53))
+- update syntax highlighting themes ([da1471368](https://github.com/marcantondahmen/automad/commit/da147136812907d0c05e5ef1e42a4569a33bb2ad))
+
+## [v2.0.0-beta.74](https://github.com/marcantondahmen/automad/commit/adfdfd111476b5d550ee9b45c10904762b983723)
+
+Sun, 29 Nov 2026 18:18:50 +0100
 
 ### New Features
 
