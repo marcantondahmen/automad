@@ -1,12 +1,6 @@
 {
     "draft": [],
     "published": {
-        "title": "Sponsor",
-        "date": "2025-12-20T17:35",
-        "slug": "sponsor",
-        "url": "https://automad.org/become-a-sponsor",
-        "selectShowPageInNavbar": "action",
-        "selectShowPageInFooter": "secondary",
         "+main": {
             "blocks": [
                 {
@@ -20,11 +14,15 @@
                 }
             ]
         },
+        "selectShowPageInFooter": "secondary",
+        "slug": "sponsor",
+        "title": "Sponsor",
+        "url": "https://automad.org/become-a-sponsor",
         "template": "page_full_width_centered",
         "private": false,
         ":created": "2025-12-20T17:35:26+00:00",
-        ":lastModified": "2025-12-24T14:55:29+00:00",
-        ":automadVersion": "2.0.0-alpha.53",
-        ":lastPublished": "2025-12-24T14:55:29+00:00"
+        ":automadVersion": "2.0.0-beta.74",
+        ":lastModified": "2026-12-04T19:37:07+00:00",
+        ":lastPublished": "2026-12-04T19:37:09+00:00"
     }
 }

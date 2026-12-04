@@ -22,7 +22,7 @@
                                                     "type": "header",
                                                     "data": {
                                                         "level": 1,
-                                                        "text": "<am-inline-font-size style=\"font-size: 130%;\">Make it Yours</am-inline-font-size>"
+                                                        "text": "<am-inline-font-size style=\"font-size: 150%;\">Make it Yours</am-inline-font-size>"
                                                     },
                                                     "tunes": {
                                                         "layout": {
@@ -52,7 +52,7 @@
                                                     "id": "JLMS2mPlMo4cvQYhC1xXmrjwC6elWFKz",
                                                     "type": "buttons",
                                                     "data": {
-                                                        "gap": "1rem",
+                                                        "gap": "0.5rem",
                                                         "justify": "start",
                                                         "primaryLink": "/quick-start-guide",
                                                         "primaryOpenInNewTab": false,
@@ -62,11 +62,10 @@
                                                             "paddingVertical": "0.5rem",
                                                             "paddingHorizontal": "1.5rem"
                                                         },
-                                                        "primaryText": "Quick Start Guide&nbsp;\u27f6",
-                                                        "secondaryLink": "/dashboard",
+                                                        "primaryText": "Quick Start Guide",
+                                                        "secondaryLink": "/sign-in",
                                                         "secondaryOpenInNewTab": false,
-                                                        "secondaryStyle": [],
-                                                        "secondaryText": "Sign in"
+                                                        "secondaryText": "Sign in&nbsp;&nbsp;\u2192"
                                                     },
                                                     "tunes": {
                                                         "className": "buttons",
@@ -159,8 +158,8 @@
         "template": "page_full_width_left",
         "private": false,
         ":created": "2023-02-17T10:36:01+00:00",
-        ":lastModified": "2026-09-11T17:22:45+00:00",
-        ":automadVersion": "2.0.0-beta.56",
-        ":lastPublished": "2026-09-11T17:22:47+00:00"
+        ":automadVersion": "2.0.0-beta.74",
+        ":lastModified": "2026-12-04T19:39:53+00:00",
+        ":lastPublished": "2026-12-04T19:42:37+00:00"
     }
 }
