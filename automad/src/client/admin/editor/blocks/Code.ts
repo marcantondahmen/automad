@@ -40,7 +40,6 @@ import {
 	createSelect,
 	CSS,
 	html,
-	query,
 	uniqueId,
 } from '@/admin/core';
 import { CodeEditor } from '@/admin/core/code';
@@ -54,6 +53,11 @@ interface CodeBlockData {
 }
 
 export class CodeBlock extends BaseBlock<CodeBlockData> {
+	/**
+	 * The code editor.
+	 */
+	private editor: CodeEditor;
+
 	/**
 	 * Allow to press Enter inside the Quote
 	 *
@@ -177,40 +181,41 @@ export class CodeBlock extends BaseBlock<CodeBlockData> {
 				this.data.language =
 					language as unknown as (typeof supportedLanguages)[number];
 
-				this.initEditor(code);
+				this.initEditor(container);
 			});
 		}
 
-		const code = create(
-			'div',
-			[CSS.codeflask],
-			{},
-			container
-		) as HTMLDivElement;
+		this.listen(
+			container,
+			'keydown',
+			(event: Event) => {
+				event.stopImmediatePropagation();
+			},
+			'textarea'
+		);
 
-		this.initEditor(code);
+		this.initEditor(container);
 
 		return this.wrapper;
 	}
 
 	/**
-	 * Create a fresh CodeFlask instance.
+	 * Create a fresh editor instance since the language is fixed per editor.
 	 *
-	 * @param editor
+	 * @param container
 	 */
-	private initEditor(container: HTMLDivElement): void {
-		new CodeEditor({
-			element: container,
-			code: this.data.code,
+	private initEditor(container: HTMLElement): void {
+		this.editor?.destroy();
+
+		this.editor = new CodeEditor({
+			parent: container,
+			value: this.data.code,
 			language: this.data.language,
 			onChange: (code) => {
 				this.data.code = code;
 			},
 			readonly: this.readOnly,
-		});
-
-		this.listen(query('textarea', container), 'keydown', (event: Event) => {
-			event.stopImmediatePropagation();
+			label: CodeBlock.toolbox.title,
 		});
 	}
 
@@ -221,5 +226,13 @@ export class CodeBlock extends BaseBlock<CodeBlockData> {
 	 */
 	getData(): CodeBlockData {
 		return this.data;
+	}
+
+	/**
+	 * Destroy the editor and remove listeners.
+	 */
+	destroy(): void {
+		this.editor?.destroy();
+		super.destroy();
 	}
 }

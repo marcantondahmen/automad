@@ -32,13 +32,7 @@
  * See LICENSE.md for license information.
  */
 
-import {
-	create,
-	CSS,
-	FieldTag,
-	FormDataProviders,
-	type UndoValue,
-} from '@/admin/core';
+import { EventName, FieldTag, type UndoValue } from '@/admin/core';
 import { CodeEditor } from '@/admin/core/code';
 import { BaseFieldComponent } from './BaseField';
 
@@ -49,12 +43,7 @@ import { BaseFieldComponent } from './BaseField';
  */
 class CodeFieldComponent extends BaseFieldComponent {
 	/**
-	 * The editor value that serves a input value for the parent form.
-	 */
-	value: string = '';
-
-	/**
-	 * The editor component.
+	 * The editor that provides the actual textarea input.
 	 */
 	private editor: CodeEditor;
 
@@ -78,30 +67,34 @@ class CodeFieldComponent extends BaseFieldComponent {
 	};
 
 	/**
+	 * Destroy the editor when disconnecting.
+	 */
+	disconnectedCallback(): void {
+		this.editor?.destroy();
+		super.disconnectedCallback();
+	}
+
+	/**
 	 * Render the field.
 	 */
 	protected createInput(): void {
 		const { name, id, value, placeholder } = this._data;
 
-		this.setAttribute('name', name);
-		this.value = value as string;
-
 		this.editor = new CodeEditor({
-			element: create('div', [CSS.codeflask], { id }, this),
-			code: value as string,
+			parent: this,
+			value: value as string,
 			language: this.getLanguageFromName(name),
-			onChange: (code) => (this.value = code),
 			placeholder: placeholder as string,
 		});
-	}
 
-	/**
-	 * Return the field that is observed for changes.
-	 *
-	 * @return the input field
-	 */
-	getValueProvider(): HTMLElement {
-		return this;
+		const { textarea } = this.editor;
+
+		textarea.name = name;
+		textarea.id = id;
+
+		this.listen(textarea, EventName.changeByBinding, () => {
+			this.editor.value = textarea.value;
+		});
 	}
 
 	/**
@@ -109,20 +102,9 @@ class CodeFieldComponent extends BaseFieldComponent {
 	 *
 	 * @param value
 	 */
-	async mutate(value: UndoValue): Promise<void> {
-		this.editor.codeFlask.updateCode(value);
-		this.value = value;
-	}
-
-	/**
-	 * Query the current field value.
-	 *
-	 * @return the current value
-	 */
-	query() {
-		return this.value;
+	mutate(value: UndoValue): void {
+		this.editor.value = value;
 	}
 }
 
-FormDataProviders.add(FieldTag.code);
 customElements.define(FieldTag.code, CodeFieldComponent);

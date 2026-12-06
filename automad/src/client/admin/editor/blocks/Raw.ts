@@ -32,7 +32,7 @@
  * See LICENSE.md for license information.
  */
 
-import { App, Attr, create, CSS, html, query } from '@/admin/core';
+import { App, Attr, create, CSS, html } from '@/admin/core';
 import { CodeEditor } from '@/admin/core/code';
 import { BaseBlock } from './BaseBlock';
 
@@ -41,6 +41,11 @@ interface RawBlockData {
 }
 
 export class RawBlock extends BaseBlock<RawBlockData> {
+	/**
+	 * The code editor.
+	 */
+	private editor: CodeEditor;
+
 	/**
 	 * Allow to press Enter inside the Quote
 	 *
@@ -105,43 +110,29 @@ export class RawBlock extends BaseBlock<RawBlockData> {
 			`
 		);
 
-		const container = create(
-			'div',
-			[CSS.codeflask],
-			{},
-			this.wrapper
-		) as HTMLDivElement;
-
-		this.initEditor(container);
-
-		return this.wrapper;
-	}
-
-	/**
-	 * Create a fresh CodeFlask instance.
-	 *
-	 * @param editor
-	 */
-	private initEditor(container: HTMLDivElement): void {
-		new CodeEditor({
-			element: container,
-			code: this.data.code,
+		this.editor = new CodeEditor({
+			parent: this.wrapper,
+			value: this.data.code,
 			language: 'html',
 			onChange: (code) => {
 				this.data.code = code;
 			},
 			readonly: this.readOnly,
+			label: App.text('rawHtmlMarkdown'),
 		});
 
 		if (!this.readOnly) {
-			this.api.listeners.on(
-				query('textarea', container),
+			this.listen(
+				this.wrapper,
 				'keydown',
 				(event: Event) => {
 					event.stopImmediatePropagation();
-				}
+				},
+				'textarea'
 			);
 		}
+
+		return this.wrapper;
 	}
 
 	/**
@@ -151,5 +142,13 @@ export class RawBlock extends BaseBlock<RawBlockData> {
 	 */
 	getData(): RawBlockData {
 		return this.data;
+	}
+
+	/**
+	 * Destroy the editor and remove listeners.
+	 */
+	destroy(): void {
+		this.editor?.destroy();
+		super.destroy();
 	}
 }
