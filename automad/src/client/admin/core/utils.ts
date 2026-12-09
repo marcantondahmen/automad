@@ -190,11 +190,16 @@ export const isActivePage = (slug: string): boolean => {
  *
  * @param key
  * @param callback
+ * @param [shift] - whether the Shift key has to be pressed as well
  * @return the listener
  */
-export const keyCombo = (key: string, callback: Function): Listener => {
+export const keyCombo = (
+	key: string,
+	callback: Function,
+	shift: boolean = false
+): Listener => {
 	return listen(window, 'keydown', (event: KeyboardEvent) => {
-		if (event.ctrlKey || event.metaKey) {
+		if ((event.ctrlKey || event.metaKey) && event.shiftKey === shift) {
 			const _key: string = String.fromCharCode(event.which).toLowerCase();
 
 			if (key == _key) {

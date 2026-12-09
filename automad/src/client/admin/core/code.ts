@@ -32,7 +32,7 @@
  * See LICENSE.md for license information.
  */
 
-import { create, CSS, listen } from '@/admin/core';
+import { create, CSS, listen, Undo } from '@/admin/core';
 import type { Listener } from '@/admin/types';
 import { Prism, type CodeLanguage } from '@/prism/prism';
 
@@ -117,11 +117,6 @@ export class CodeEditor {
 	 * True during IME composition.
 	 */
 	private isComposing = false;
-
-	/**
-	 * True while a programmatic edit is applied.
-	 */
-	private isEditing = false;
 
 	/**
 	 * The editor listeners.
@@ -278,15 +273,13 @@ export class CodeEditor {
 	 * Handle auto-closing, newline indentation and deleting empty pairs.
 	 * The beforeinput event also works with mobile software keyboards.
 	 *
+	 * Programmatic edits are not part of the native undo history. Therefore native undo
+	 * and redo (edit menu, context menu, touch gestures) are passed to Automad's undo.
+	 *
 	 * @param event
 	 */
 	private onBeforeInput(event: InputEvent): void {
-		if (
-			this.isEditing ||
-			this.isComposing ||
-			event.isComposing ||
-			this.textarea.readOnly
-		) {
+		if (this.isComposing || event.isComposing || this.textarea.readOnly) {
 			return;
 		}
 
@@ -312,6 +305,14 @@ export class CodeEditor {
 					event.preventDefault();
 					this.edit(start - 1, start + 1, '', start - 1);
 				}
+				break;
+			case 'historyUndo':
+				event.preventDefault();
+				Undo.undoHandler();
+				break;
+			case 'historyRedo':
+				event.preventDefault();
+				Undo.redoHandler();
 				break;
 		}
 	}
@@ -489,7 +490,7 @@ export class CodeEditor {
 	}
 
 	/**
-	 * Replace a range of text using execCommand in order to keep the native undo stack.
+	 * Replace a range of text, select a new range and fire an input event.
 	 *
 	 * @param start
 	 * @param end
@@ -504,22 +505,8 @@ export class CodeEditor {
 		selectionStart: number,
 		selectionEnd: number = selectionStart
 	): void {
-		this.textarea.setSelectionRange(start, end);
-		this.isEditing = true;
-
-		const success = document.execCommand(
-			text ? 'insertText' : 'delete',
-			false,
-			text
-		);
-
-		this.isEditing = false;
-
-		if (!success) {
-			this.textarea.setRangeText(text, start, end);
-			this.textarea.dispatchEvent(new Event('input', { bubbles: true }));
-		}
-
+		this.textarea.setRangeText(text, start, end);
 		this.textarea.setSelectionRange(selectionStart, selectionEnd);
+		this.textarea.dispatchEvent(new Event('input', { bubbles: true }));
 	}
 }

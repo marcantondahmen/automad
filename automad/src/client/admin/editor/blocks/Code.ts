@@ -188,7 +188,15 @@ export class CodeBlock extends BaseBlock<CodeBlockData> {
 		this.listen(
 			container,
 			'keydown',
-			(event: Event) => {
+			(event: KeyboardEvent) => {
+				// Let undo and redo reach Automad's undo handler.
+				if (
+					(event.metaKey || event.ctrlKey) &&
+					/^[yz]$/i.test(event.key)
+				) {
+					return;
+				}
+
 				event.stopImmediatePropagation();
 			},
 			'textarea'

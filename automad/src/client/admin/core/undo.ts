@@ -33,6 +33,7 @@
  */
 
 import { App, debounce, EventName, fire, keyCombo } from '.';
+import { type Caret, getCaret, setCaret } from './caret';
 
 export type UndoValue = any;
 
@@ -43,8 +44,8 @@ export interface UndoCapableField {
 }
 
 interface UndoEntry {
-	undo: () => void;
-	redo: () => void;
+	undo: () => void | Promise<void>;
+	redo: () => void | Promise<void>;
 }
 
 /**
@@ -118,6 +119,7 @@ export class Undo {
 	 */
 	static addListeners(): void {
 		App.root.addListener(keyCombo('z', Undo.undoHandler));
+		App.root.addListener(keyCombo('z', Undo.redoHandler, true));
 		App.root.addListener(keyCombo('y', Undo.redoHandler));
 	}
 
@@ -222,6 +224,16 @@ class UndoProvider {
 	private undoState: UndoValue;
 
 	/**
+	 * The caret after the undo state was recorded.
+	 */
+	private undoCaret: Caret = null;
+
+	/**
+	 * The caret before the first change since the last recorded state.
+	 */
+	private changeCaret: Caret = null;
+
+	/**
 	 * Undoing or redoing changes trigger change events. In order to ignore those feeback-loops
 	 * this property can be set to true.
 	 */
@@ -233,12 +245,36 @@ class UndoProvider {
 	 * @param field
 	 */
 	constructor(field: UndoCapableField) {
+		const provider = field.getValueProvider();
+
 		const fireEvent = () => {
 			this.ignoreEventFeedback = true;
-			fire('change', field.getValueProvider());
+			fire('change', provider);
+		};
+
+		// Mutate the field and restore the caret that was saved with the change.
+		const restore = async (
+			value: UndoValue,
+			caret: Caret
+		): Promise<void> => {
+			await field.mutate(value);
+
+			// The restored state is the base for the next change.
+			this.undoState = value;
+			this.undoCaret = caret;
+
+			requestAnimationFrame(() => {
+				setCaret(provider, caret);
+			});
+
+			fireEvent();
 		};
 
 		const onChange = debounce(() => {
+			const changeCaret = this.changeCaret;
+
+			this.changeCaret = null;
+
 			if (this.ignoreEventFeedback) {
 				this.ignoreEventFeedback = false;
 				return;
@@ -246,31 +282,29 @@ class UndoProvider {
 
 			const value = field.query();
 			const undoState = this.undoState;
+			const undoCaret = this.undoCaret;
+			const caret = getCaret(provider);
 
 			if (JSON.stringify(value) === JSON.stringify(undoState)) {
 				return;
 			}
 
 			Undo.addEntry({
-				undo: () => {
-					field.mutate(undoState);
-					fireEvent();
-				},
-				redo: () => {
-					field.mutate(value);
-					fireEvent();
-				},
+				undo: () => restore(undoState, changeCaret ?? undoCaret),
+				redo: () => restore(value, caret),
 			});
 
 			this.undoState = value;
+			this.undoCaret = caret;
 		}, 500);
 
 		this.undoState = field.query();
 
-		App.root.listen(
-			field.getValueProvider(),
-			'change input',
-			onChange.bind(this)
-		);
+		App.root.listen(provider, 'change input', onChange.bind(this));
+
+		// Save the caret before the first change in order to restore it on undo.
+		App.root.listen(provider, 'beforeinput', () => {
+			this.changeCaret ??= getCaret(provider);
+		});
 	}
 }
