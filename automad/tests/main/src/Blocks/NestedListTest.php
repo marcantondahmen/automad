@@ -133,6 +133,45 @@ class NestedListTest extends TestCase {
 		);
 	}
 
+	public static function dataForTestToMarkdownIsSame() {
+		return array(
+			array(
+				<<< JSON
+				{
+					"id": "1",
+					"type": "nestedList",
+					"data": {
+						"style": "unordered",
+						"items": [
+							{"content": "One", "items": [{"content": "One <b>A</b>", "items": []}]},
+							{"content": "Two", "items": []}
+						]
+					},
+					"tunes": []
+				}
+				JSON,
+				"- One\n   - One **A**\n- Two"
+			),
+			array(
+				<<< JSON
+				{
+					"id": "2",
+					"type": "nestedList",
+					"data": {
+						"style": "ordered",
+						"items": [
+							{"content": "One", "items": [{"content": "One A", "items": []}, {"content": "One B", "items": []}]},
+							{"content": "Two", "items": []}
+						]
+					},
+					"tunes": []
+				}
+				JSON,
+				"1. One\n   1. One A\n   2. One B\n2. Two"
+			)
+		);
+	}
+
 	#[DataProvider('dataForTestSearchAndReplaceIsSame')]
 	public function testSearchAndReplaceIsSame(
 		string $search,
@@ -162,5 +201,10 @@ class NestedListTest extends TestCase {
 		string $expectedAgentJson
 	) {
 		Block::testToAgent($this, 'NestedList', $blockJson, $expectedAgentJson);
+	}
+
+	#[DataProvider('dataForTestToMarkdownIsSame')]
+	public function testToMarkdownIsSame(string $blockJson, string $expectedMarkdown) {
+		Block::testToMarkdown($this, 'NestedList', $blockJson, $expectedMarkdown);
 	}
 }

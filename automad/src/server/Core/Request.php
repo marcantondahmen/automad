@@ -61,6 +61,48 @@ class Request {
 	}
 
 	/**
+	 * Negotiate the response format of a page request. Markdown is returned when the Accept header
+	 * ranks text/markdown above text/html, or as a fallback when the query string contains
+	 * format=md, format=markdown or md.
+	 *
+	 * @return 'html'|'md'
+	 */
+	public static function negotiateResponseFormat(): string {
+		$accepted = array();
+
+		foreach (explode(',', strval($_SERVER['HTTP_ACCEPT'] ?? '')) as $position => $range) {
+			$parts = explode(';', $range);
+			$type = strtolower(trim($parts[0]));
+			$quality = 1.0;
+
+			foreach (array_slice($parts, 1) as $param) {
+				if (preg_match('/^\s*q\s*=\s*([\d.]+)\s*$/i', $param, $matches)) {
+					$quality = floatval($matches[1]);
+				}
+			}
+
+			if (!isset($accepted[$type])) {
+				$accepted[$type] = array('quality' => $quality, 'position' => $position);
+			}
+		}
+
+		$md = $accepted['text/markdown'] ?? null;
+		$html = $accepted['text/html'] ?? null;
+
+		if ($md && $md['quality'] > 0) {
+			if (!$html || $md['quality'] > $html['quality'] || ($md['quality'] == $html['quality'] && $md['position'] < $html['position'])) {
+				return 'md';
+			}
+		}
+
+		if (isset($_GET['md']) || in_array($_GET['format'] ?? '', array('md', 'markdown'), true)) {
+			return 'md';
+		}
+
+		return 'html';
+	}
+
+	/**
 	 * Return the URL of the currently requested page.
 	 *
 	 * @return string The requested URL

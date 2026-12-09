@@ -35,8 +35,11 @@
 
 namespace Automad\Models;
 
+use Automad\Ai\Mcp\Card;
 use Automad\Auth\Auth;
+use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
+use Automad\Core\Blocks;
 use Automad\Core\Cache;
 use Automad\Core\Debug;
 use Automad\Core\PageIndex;
@@ -48,6 +51,7 @@ use Automad\Stores\DataStore;
 use Automad\Stores\PublicationState;
 use Automad\System\Fields;
 use Automad\System\FileSystem;
+use Automad\System\ThemeCollection;
 
 defined('AUTOMAD') or die('Direct access not permitted!');
 
@@ -657,6 +661,58 @@ class Page {
 	}
 
 	/**
+	 * Render the page as markdown that is optimized for agents and LLMs.
+	 *
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public function toMarkdown(Automad $Automad): string {
+		$sitename = Str::stripTags($this->get(Fields::SITENAME));
+		$header = array_filter(
+			array(
+				$sitename ? "_{$sitename}_" : '',
+				'# ' . Str::stripTags($this->get(Fields::TITLE))
+			),
+			'strlen'
+		);
+
+		$meta = array_filter(
+			array(
+				$this->tags ? 'Tags: ' . join(', ', $this->tags) : '',
+				$this->get(Fields::DATE)
+			),
+			'strlen'
+		);
+
+		if ($meta) {
+			$header[] = join("\n", $meta);
+		}
+
+		$sections = array(
+			join("\n\n", $header),
+			$this->fieldsToMarkdown($Automad)
+		);
+
+		// The temporary error page has no URL, so pagelists would list unrelated pages.
+		if ($this->template != Page::TEMPLATE_NAME_404) {
+			if ($related = $this->pagelistToMarkdown($Automad, 'related')) {
+				$sections[] = "## Related pages:\n\n$related";
+			}
+
+			if ($children = $this->pagelistToMarkdown($Automad, 'children')) {
+				$sections[] = "## More:\n\n$children";
+			}
+		}
+
+		if (AM_MCP_SERVER_ENABLED) {
+			$card = AM_SERVER . AM_BASE_INDEX . Card::JSON_PATH;
+			$sections[] = "Agents: this site provides an MCP server for structured access to its content. Server card: [$card]($card)";
+		}
+
+		return join("\n\n---\n\n", array_filter($sections, 'strlen')) . "\n";
+	}
+
+	/**
 	 * Create an empty undefined Page object.
 	 *
 	 * @return Page
@@ -737,6 +793,56 @@ class Page {
 		}
 
 		return $tags;
+	}
+
+	/**
+	 * Convert all block and text fields of the page to markdown,
+	 * ordered according to the field order of the page's theme.
+	 *
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	private function fieldsToMarkdown(Automad $Automad): string {
+		$keys = array_filter(
+			array_map('strval', array_keys($this->data)),
+			fn (string $key): bool => str_starts_with($key, '+') || str_starts_with($key, 'text')
+		);
+
+		sort($keys);
+
+		$ThemeCollection = new ThemeCollection();
+		$Theme = $ThemeCollection->getThemeByKey($this->get(Fields::THEME));
+		$fieldOrder = array_intersect($Theme?->fieldOrder ?? array(), $keys);
+		$keys = array_keys(array_merge(array_fill_keys($fieldOrder, true), array_fill_keys($keys, true)));
+		$content = array();
+
+		foreach ($keys as $key) {
+			$content[] = str_starts_with(strval($key), '+')
+				? Blocks::toMarkdown($this->get(strval($key), true)['blocks'] ?? array(), $Automad)
+				: trim($this->get(strval($key)));
+		}
+
+		return join("\n\n", array_filter($content, 'strlen'));
+	}
+
+	/**
+	 * Render a list of related or child pages as markdown.
+	 *
+	 * @param Automad $Automad
+	 * @param 'children'|'related' $type
+	 * @return string
+	 */
+	private function pagelistToMarkdown(Automad $Automad, string $type): string {
+		$Pagelist = $Automad->Pagelist;
+		$Pagelist->config(array_merge($Pagelist->getDefaults(), array('type' => $type)));
+
+		return join(
+			"\n",
+			array_map(
+				fn (Page $Page): string => '- ' . Markdown::link(Str::stripTags($Page->get(Fields::TITLE)), $Page->url, $this),
+				$Pagelist->getPages()
+			)
+		);
 	}
 
 	/**

@@ -37,6 +37,7 @@ namespace Automad\Blocks;
 
 use Automad\Blocks\Schema\AgentFieldSchema;
 use Automad\Blocks\Utils\Attr;
+use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
 use Automad\Models\ComponentCollection;
 use Automad\Models\Search\Replacement;
@@ -111,6 +112,32 @@ class Quote extends AbstractBlock {
 		);
 
 		return $block;
+	}
+
+	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		$Page = $Automad->Context->get();
+		$text = Markdown::inline(strval($block['data']['text'] ?? ''), $Page);
+
+		if ($text === '') {
+			return '';
+		}
+
+		$lines = array_map(fn (string $line): string => rtrim("> $line"), explode("\n", $text));
+		$caption = Markdown::inline(strval($block['data']['caption'] ?? ''), $Page);
+
+		if ($caption !== '') {
+			$lines[] = '>';
+			$lines[] = "> - $caption";
+		}
+
+		return join("\n", $lines);
 	}
 
 	/**

@@ -92,6 +92,14 @@ class Cache {
 	private bool $automadObjectCachingIsEnabled = false;
 
 	/**
+	 * The format of the cached page output that is used as file extension
+	 * in order to separate HTML and markdown cache files.
+	 *
+	 * @var 'html'|'md'
+	 */
+	private string $format = 'html';
+
+	/**
 	 * The filename for the object cache.
 	 * Note that in order to correctly handle caching of private pages,
 	 * a separate cache file is used when a user is in.
@@ -117,8 +125,12 @@ class Cache {
 	/**
 	 * The constructor checks whether caching is enabled for the current request and
 	 * determines the $pageCacheFile to make it available within the instance.
+	 *
+	 * @param 'html'|'md' $format
 	 */
-	public function __construct() {
+	public function __construct(string $format = 'html') {
+		$this->format = $format;
+
 		if (!AM_CACHE_ENABLED) {
 			Debug::log('Caching is disabled!');
 
@@ -461,7 +473,7 @@ class Cache {
 	 * in consideration of a possible session data.
 	 * To get unique cache files for all kind of data within $_SESSION['data'],
 	 * a hashed JSON representation of a that data array is appended to the cache file prefix
-	 * like "cached_{hash}.html" in case the array is not empty.
+	 * like "page.{hash}.html" in case the array is not empty. The response format is used as extension.
 	 *
 	 * @return string The determined file name of the matching cached version of the visited page.
 	 */
@@ -493,7 +505,7 @@ class Cache {
 		// Otherwise a request with a forged Host or X-Forwarded-Host header could poison the cache for all visitors.
 		$host = strval(preg_replace('/^https?:\/\//', '', strval(AM_SERVER)));
 		$sanitized = trim(strval(preg_replace('/[^\w.]+/', '-', $host)), '.-');
-		$file = Cache::DIR_PAGES . '/' . $sanitized . AM_BASE_URL . $route . '/page' . $suffix;
+		$file = Cache::DIR_PAGES . '/' . $sanitized . AM_BASE_URL . $route . '/page' . $suffix . '.' . $this->format;
 
 		Debug::log($file);
 

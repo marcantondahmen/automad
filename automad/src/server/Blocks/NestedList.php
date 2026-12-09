@@ -38,6 +38,7 @@ namespace Automad\Blocks;
 use Automad\Ai\Mcp\Schema\PageSchema;
 use Automad\Blocks\Schema\AgentFieldSchema;
 use Automad\Blocks\Utils\Attr;
+use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
 use Automad\Models\ComponentCollection;
 use Automad\Models\Search\Replacement;
@@ -126,6 +127,37 @@ class NestedList extends AbstractBlock {
 		$block['data']['items'] = array_map(fn (array $item) => $replaceInItem($item), $block['data']['items']);
 
 		return $block;
+	}
+
+	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		$Page = $Automad->Context->get();
+		$ordered = ($block['data']['style'] ?? '') == 'ordered';
+
+		$itemsToMarkdown = function (array $items, int $depth) use (&$itemsToMarkdown, $ordered, $Page): array {
+			$lines = array();
+			$number = 1;
+
+			foreach ($items as $item) {
+				$marker = $ordered ? ($number++) . '.' : '-';
+				$content = Markdown::inline(strval($item['content'] ?? ''), $Page);
+				$lines[] = str_repeat('   ', $depth) . $marker . ' ' . str_replace("\n", ' ', $content);
+
+				if (!empty($item['items']) && is_array($item['items'])) {
+					$lines = array_merge($lines, $itemsToMarkdown($item['items'], $depth + 1));
+				}
+			}
+
+			return $lines;
+		};
+
+		return join("\n", $itemsToMarkdown($block['data']['items'] ?? array(), 0));
 	}
 
 	/**

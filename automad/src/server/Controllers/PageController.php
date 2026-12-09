@@ -40,6 +40,7 @@ use Automad\Core\Cache;
 use Automad\Core\Debug;
 use Automad\Core\I18n;
 use Automad\Core\Request;
+use Automad\Core\Resolve;
 use Automad\Engine\View;
 
 defined('AUTOMAD') or die('Direct access not permitted!');
@@ -60,7 +61,15 @@ class PageController {
 	 * @return string
 	 */
 	public static function render(): string {
-		$Cache = new Cache();
+		$format = Request::negotiateResponseFormat();
+
+		header('Vary: Accept');
+
+		if ($format == 'md') {
+			header('Content-Type: text/markdown; charset=utf-8');
+		}
+
+		$Cache = new Cache($format);
 		$I18n = I18n::get();
 
 		if ($Cache->pageCacheIsApproved()) {
@@ -71,16 +80,27 @@ class PageController {
 
 		$I18n->apply($Automad);
 
-		if ($hash = strval(Request::query(PageController::REVISION_PARAM))) {
-			$Page = $Automad->Context->get();
+		$Page = $Automad->Context->get();
 
+		if ($hash = strval(Request::query(PageController::REVISION_PARAM))) {
 			if (!$Page->checkout($hash)) {
 				App::exit('Revision not found', "The revision $hash for the page [$Page->origUrl] not found!");
 			}
 		}
 
-		$View = new View($Automad);
-		$output = $View->render();
+		// Redirect page, if the defined URL variable differs from the original URL.
+		if ($Page->url != $Page->origUrl) {
+			$url = Resolve::absoluteUrlToRoot(Resolve::relativeUrlToBase($Page->url, $Page));
+			header('Location: ' . $url, true, 301);
+			exit();
+		}
+
+		if ($format == 'md') {
+			$output = $Page->toMarkdown($Automad);
+		} else {
+			$View = new View($Automad);
+			$output = $View->render();
+		}
 
 		if ($Automad->currentPageExists()) {
 			$Cache->writePageToCache($output);

@@ -90,6 +90,19 @@ class ImageTest extends TestCase {
 		);
 	}
 
+	public static function dataForTestToMarkdownIsSame() {
+		return array(
+			array(
+				'{"id": "1", "type": "image", "data": {"url": "image.jpg", "alt": "Alt", "caption": "Caption", "focalPoint": "50% 50%"}, "tunes": []}',
+				'![Alt](http://localhost/automad/tests/main/data/page-slug/image.jpg)'
+			),
+			array(
+				'{"id": "2", "type": "image", "data": {"url": "/shared/image.jpg", "alt": "", "link": "/blog", "openInNewTab": true}, "tunes": []}',
+				'[![](http://localhost/shared/image.jpg)](http://localhost/index.php/blog?format=md)'
+			)
+		);
+	}
+
 	#[DataProvider('dataForTestSearchAndReplaceIsSame')]
 	public function testSearchAndReplaceIsSame(
 		string $search,
@@ -119,5 +132,10 @@ class ImageTest extends TestCase {
 		string $expectedAgentJson
 	) {
 		Block::testToAgent($this, 'Image', $blockJson, $expectedAgentJson);
+	}
+
+	#[DataProvider('dataForTestToMarkdownIsSame')]
+	public function testToMarkdownIsSame(string $blockJson, string $expectedMarkdown) {
+		Block::testToMarkdown($this, 'Image', $blockJson, $expectedMarkdown);
 	}
 }

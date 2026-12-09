@@ -69,6 +69,19 @@ class HeaderTest extends TestCase {
 		);
 	}
 
+	public static function dataForTestToMarkdownIsSame() {
+		return array(
+			array(
+				'{"id": "1", "type": "header", "data": {"level": 3, "text": "Heading <b>bold</b>"}, "tunes": []}',
+				'### Heading **bold**'
+			),
+			array(
+				'{"id": "2", "type": "header", "data": {"level": 2, "text": ""}, "tunes": []}',
+				''
+			)
+		);
+	}
+
 	#[DataProvider('dataForTestSearchAndReplaceIsSame')]
 	public function testSearchAndReplaceIsSame(
 		string $search,
@@ -98,5 +111,10 @@ class HeaderTest extends TestCase {
 		string $expectedAgentJson
 	) {
 		Block::testToAgent($this, 'Header', $blockJson, $expectedAgentJson);
+	}
+
+	#[DataProvider('dataForTestToMarkdownIsSame')]
+	public function testToMarkdownIsSame(string $blockJson, string $expectedMarkdown) {
+		Block::testToMarkdown($this, 'Header', $blockJson, $expectedMarkdown);
 	}
 }

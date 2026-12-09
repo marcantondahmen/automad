@@ -41,6 +41,16 @@ class CacheTest extends TestCase {
 
 		// AM_SERVER is defined as 'http://localhost' in the test bootstrap.
 		/** @disregard */
-		$this->assertEquals(Cache::DIR_PAGES . '/localhost' . AM_REQUEST . '/page', $file);
+		$this->assertEquals(Cache::DIR_PAGES . '/localhost' . AM_REQUEST . '/page.html', $file);
+	}
+
+	public function testPageCacheFileUsesFormatAsExtension() {
+		$CacheReflection = new \ReflectionClass(Cache::class);
+		$Cache = $CacheReflection->newInstanceWithoutConstructor();
+		$CacheReflection->getProperty('format')->setValue($Cache, 'md');
+		$file = $CacheReflection->getMethod('getPageCacheFilePath')->invoke($Cache);
+
+		/** @disregard */
+		$this->assertEquals(Cache::DIR_PAGES . '/localhost' . AM_REQUEST . '/page.md', $file);
 	}
 }

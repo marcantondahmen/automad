@@ -37,6 +37,7 @@ namespace Automad\Blocks;
 
 use Automad\Blocks\Schema\AgentFieldSchema;
 use Automad\Blocks\Utils\Attr;
+use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
 use Automad\Models\ComponentCollection;
 use Automad\Models\Search\Replacement;
@@ -124,6 +125,19 @@ class Video extends AbstractBlock {
 		);
 
 		return $block;
+	}
+
+	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		$url = Markdown::url(strval($block['data']['url'] ?? ''), $Automad->Context->get());
+
+		return $url ? "Video: [$url]($url)" : '';
 	}
 
 	/**

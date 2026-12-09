@@ -49,4 +49,66 @@ class PageTest extends TestCase {
 		/** @disregard */
 		$this->assertEquals($default['blocks'][0]['data']['text'], 'test');
 	}
+
+	public function testToMarkdownIsSame() {
+		$Mock = new Mock();
+		$Automad = $Mock->createAutomad();
+		$Automad->Shared->data[Fields::SITENAME] = 'Site';
+		$Page = $Automad->Context->get();
+
+		foreach (array_keys($Page->data) as $key) {
+			if (str_starts_with($key, '+') || str_starts_with($key, 'text') || $key == Fields::SITENAME) {
+				unset($Page->data[$key]);
+			}
+		}
+
+		$paragraph = fn (string $text): array => array('blocks' => array(array('id' => $text, 'type' => 'paragraph', 'data' => array('text' => $text), 'tunes' => array())));
+
+		$Page->data[Fields::THEME] = 'markdown';
+		$Page->data[Fields::TITLE] = 'Page Title';
+		$Page->data[Fields::DATE] = '2026-01-01';
+		$Page->data['+aside'] = $paragraph('Aside');
+		$Page->data['+main'] = $paragraph('Main');
+		$Page->data['+empty'] = array('blocks' => array());
+		$Page->data['textTeaser'] = 'Teaser *md*';
+
+		$mcp = 'http://localhost/index.php/.well-known/mcp/server-card.json';
+		$expected = <<< MD
+			_Site_
+
+			# Page Title
+
+			Tags: test
+			2026-01-01
+
+			---
+
+			Main
+
+			Teaser *md*
+
+			Aside
+
+			---
+
+			## Related pages:
+
+			- [Home](http://localhost/?format=md)
+			- [Subpage](http://localhost/index.php/page/subpage?format=md)
+
+			---
+
+			## More:
+
+			- [Subpage](http://localhost/index.php/page/subpage?format=md)
+
+			---
+
+			Agents: this site provides an MCP server for structured access to its content. Server card: [$mcp]($mcp)
+
+			MD;
+
+		/** @disregard */
+		$this->assertSame($expected, $Page->toMarkdown($Automad));
+	}
 }

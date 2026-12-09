@@ -109,6 +109,23 @@ class Component extends AbstractBlock {
 	}
 
 	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		if (empty($block['data']['id'])) {
+			return '';
+		}
+
+		$component = $Automad->ComponentCollection->getComponent($block['data']['id']);
+
+		return Blocks::toMarkdown($component['blocks'] ?? array(), $Automad);
+	}
+
+	/**
 	 * Return a searchable string representation of a block.
 	 *
 	 * @param BlockData $block

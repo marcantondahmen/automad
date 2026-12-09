@@ -111,6 +111,23 @@ class TeX extends AbstractBlock {
 	}
 
 	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		$code = trim(strval($block['data']['code'] ?? ''));
+
+		if ($code === '') {
+			return '';
+		}
+
+		return "```tex\n$code\n```";
+	}
+
+	/**
 	 * Return a searchable string representation of a block.
 	 *
 	 * @param BlockData $block

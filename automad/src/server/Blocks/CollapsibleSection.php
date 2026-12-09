@@ -38,6 +38,7 @@ namespace Automad\Blocks;
 use Automad\Ai\Mcp\Schema\PageSchema;
 use Automad\Blocks\Schema\AgentFieldSchema;
 use Automad\Blocks\Utils\Attr;
+use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
 use Automad\Core\Blocks;
 use Automad\Models\ComponentCollection;
@@ -139,6 +140,24 @@ class CollapsibleSection extends AbstractBlock {
 		);
 
 		return $block;
+	}
+
+	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		$title = Markdown::inline(strval($block['data']['title'] ?? ''), $Automad->Context->get());
+		$content = Blocks::toMarkdown($block['data']['content']['blocks'] ?? array(), $Automad);
+
+		if ($content === '' || $title === '') {
+			return $content;
+		}
+
+		return "<details>\n<summary>$title</summary>\n\n$content\n\n</details>";
 	}
 
 	/**

@@ -37,6 +37,7 @@ namespace Automad\Blocks;
 
 use Automad\Blocks\Schema\AgentFieldSchema;
 use Automad\Blocks\Utils\Attr;
+use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
 use Automad\Models\ComponentCollection;
 use Automad\Models\Search\Replacement;
@@ -131,6 +132,33 @@ class Buttons extends AbstractBlock {
 		);
 
 		return $block;
+	}
+
+	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		$Page = $Automad->Context->get();
+		$data = $block['data'];
+		$buttons = array();
+
+		foreach (array('primary', 'secondary') as $key) {
+			$text = Markdown::inline(strval($data["{$key}Text"] ?? ''), $Page);
+
+			if ($text !== '') {
+				$buttons[] = Markdown::link($text, strval($data["{$key}Link"] ?? ''), $Page);
+			}
+		}
+
+		if (empty($buttons)) {
+			return '';
+		}
+
+		return '| ' . join(' | ', $buttons) . " |\n| " . join(' | ', array_fill(0, count($buttons), ':---:')) . ' |';
 	}
 
 	/**
