@@ -221,15 +221,15 @@ class Blocks {
 	 * Return an array of blocks that are optimized for agents.
 	 *
 	 * @param BlockData[] $blocks
-	 * @param ComponentCollection $ComponentCollection
+	 * @param Automad $Automad
 	 * @return array
 	 */
-	public static function toAgent(array $blocks, ComponentCollection $ComponentCollection): array {
+	public static function toAgent(array $blocks, Automad $Automad): array {
 		if (empty($blocks)) {
 			return array();
 		}
 
-		return self::convert($blocks, $ComponentCollection, 'toAgent');
+		return self::convert($blocks, $Automad, 'toAgent');
 	}
 
 	/**

@@ -236,7 +236,7 @@ class AbstractBlockTest extends TestCase {
 		/** @disregard */
 		$this->assertSame(
 			array('id', 'type', 'data'),
-			array_keys(Snippet::toAgent($block, (new Mock())->createAutomad()->ComponentCollection))
+			array_keys(Snippet::toAgent($block, (new Mock())->createAutomad()))
 		);
 		/** @disregard */
 		$this->assertSame(
@@ -249,7 +249,7 @@ class AbstractBlockTest extends TestCase {
 	}
 
 	public function testToAgentAttributes() {
-		$ComponentCollection = (new Mock())->createAutomad()->ComponentCollection;
+		$Automad = (new Mock())->createAutomad();
 		$block = array(
 			'id' => 'abc',
 			'type' => 'paragraph',
@@ -260,12 +260,12 @@ class AbstractBlockTest extends TestCase {
 		/** @disregard */
 		$this->assertSame(
 			array('class' => 'hero', 'id' => 'intro'),
-			Paragraph::toAgent($block, $ComponentCollection)['attributes']
+			Paragraph::toAgent($block, $Automad)['attributes']
 		);
 
 		$block['tunes'] = array('className' => '', 'id' => '');
 
 		/** @disregard */
-		$this->assertArrayNotHasKey('attributes', Paragraph::toAgent($block, $ComponentCollection));
+		$this->assertArrayNotHasKey('attributes', Paragraph::toAgent($block, $Automad));
 	}
 }

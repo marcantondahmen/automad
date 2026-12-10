@@ -224,10 +224,10 @@ abstract class AbstractBlock {
 	 * Convert block data into an agent-optimized representation.
 	 *
 	 * @param BlockData $block
-	 * @param ComponentCollection $ComponentCollection
+	 * @param Automad $Automad
 	 * @return array
 	 */
-	public static function toAgent(array $block, ComponentCollection $ComponentCollection): array {
+	public static function toAgent(array $block, Automad $Automad): array {
 		$data = array('id' => $block['id'], 'type' => $block['type']);
 
 		if (static::hasTunes()) {
@@ -258,7 +258,7 @@ abstract class AbstractBlock {
 		$dataValues = array();
 
 		foreach (static::agentDataSchema() as $key => $fieldSchema) {
-			$value = self::getAgentValue($fieldSchema, $block, $key, $ComponentCollection);
+			$value = self::getAgentValue($fieldSchema, $block, $key, $Automad);
 
 			if (!is_null($value)) {
 				$dataValues[$key] = $value;
@@ -323,14 +323,14 @@ abstract class AbstractBlock {
 	 * @param AgentFieldSchema $schema
 	 * @param BlockData $block
 	 * @param string $key
-	 * @param ComponentCollection $ComponentCollection
+	 * @param Automad $Automad
 	 * @return mixed
 	 */
-	private static function getAgentValue(AgentFieldSchema $schema, array $block, string $key, ComponentCollection $ComponentCollection): mixed {
+	private static function getAgentValue(AgentFieldSchema $schema, array $block, string $key, Automad $Automad): mixed {
 		$value = $schema->hasBlocks
 			? Blocks::toAgent(
 				$block['data']['content']['blocks'] ?? array(),
-				$ComponentCollection
+				$Automad
 			)
 			: ($block['data'][$key] ?? $schema->getDefault());
 

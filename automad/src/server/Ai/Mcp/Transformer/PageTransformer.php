@@ -95,10 +95,16 @@ class PageTransformer {
 	 * Transform a page object into an agent optimized representation.
 	 *
 	 * @param Page $Page
-	 * @param bool $blocksToString
+	 * @param bool $blocksToMarkdown
 	 * @return array
 	 */
-	public function toAgent(Page $Page, bool $blocksToString = false): array {
+	public function toAgent(Page $Page, bool $blocksToMarkdown = false): array {
+		// Links, page lists and file lists inside of markdown content are resolved by using the context,
+		// which is not the given page in an MCP request.
+		if ($blocksToMarkdown) {
+			$this->Automad->Context->set($Page);
+		}
+
 		// Inject an alias for the origUrl called `id` that can be easily referred to.
 		$data = array(
 			...$this->baseData($Page),
@@ -109,7 +115,7 @@ class PageTransformer {
 			'meta' => array()
 		);
 
-		$transform = $blocksToString ? 'toString' : 'toAgent';
+		$transform = $blocksToMarkdown ? 'toMarkdown' : 'toAgent';
 		$excludeFromMeta = array(
 			Fields::CUSTOM_CSS,
 			Fields::HIDDEN,
@@ -124,7 +130,7 @@ class PageTransformer {
 			if (str_starts_with($key, '+')) {
 				$data['content'][$key] = Blocks::$transform(
 					$value['blocks'] ?? array(),
-					$this->Automad->ComponentCollection
+					$this->Automad
 				);
 			} else {
 				if ((

@@ -86,7 +86,7 @@ class BlocksTest extends TestCase {
 
 		/** @disregard */
 		$this->assertSame(
-			Blocks::toAgent(json_decode($blocksJson, true), $Automad->ComponentCollection),
+			Blocks::toAgent(json_decode($blocksJson, true), $Automad),
 			json_decode($expectedToAgentJson, true)
 		);
 	}

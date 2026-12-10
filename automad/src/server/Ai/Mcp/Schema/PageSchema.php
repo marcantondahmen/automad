@@ -260,12 +260,13 @@ class PageSchema {
 					'description' => <<< TXT
 						The output format.  
 
-						`text` returns a lossy plain-text rendering of each content field, without block IDs or types. 
+						`markdown` returns each content field as Markdown, without block IDs or types. Page lists and file lists
+						are returned as links.
 						Use it for reading and summarizing only; it must not be used as input for `page_update`.
 					
 						To edit a page, read it with `structured` and pass that data to `page_update`.
 						TXT,
-					'enum' => array('structured', 'text'),
+					'enum' => array('structured', 'markdown'),
 					'default' => 'structured'
 				)
 			),
@@ -590,7 +591,7 @@ class PageSchema {
 	public static function outputRead(): array {
 		$schema = self::outputPage('Automad Page Read Output Schema', 'The requested page.');
 
-		// The `text` format returns a plain text representation instead of blocks for each field.
+		// The `markdown` format returns a Markdown string instead of blocks for each field.
 		$schema['properties']['content']['anyOf'][0]['additionalProperties'] = array(
 			'anyOf' => array(
 				array(

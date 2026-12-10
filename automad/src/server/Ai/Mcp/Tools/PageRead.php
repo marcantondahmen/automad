@@ -110,7 +110,7 @@ class PageRead extends AbstractTool {
 				"meta": {"template": "page_sidebar", "title": "About", ":lastModified": "..."}
 			}
 
-			Use "text" output `format` only for reading; it returns plain text per field and cannot be passed to `page_update`.
+			Use the `markdown` output `format` only for reading; it returns Markdown per content field and cannot be passed to `page_update`.
 			TXT;
 	}
 
@@ -129,13 +129,13 @@ class PageRead extends AbstractTool {
 			$Automad = Automad::fromCache();
 			$PageTransformer = new PageTransformer($Automad);
 			$Page = $Automad->getPage($id);
-			$toString = $format !== 'structured';
+			$toMarkdown = $format === 'markdown';
 
 			if (!$Page) {
 				throw new ToolCallException("Page [$id] not found.");
 			}
 
-			$data = $PageTransformer->toAgent($Page, $toString);
+			$data = $PageTransformer->toAgent($Page, $toMarkdown);
 			$data['files'] = array_map(
 				fn ($file) => basename($file),
 				FileUtils::fileDeclaration('*.*', $Page, true)

@@ -33,7 +33,7 @@ class PageTransformerTest extends TestCase {
 			),
 			array(
 				'page',
-				'agentText',
+				'agentMarkdown',
 				true
 			),
 		);
@@ -75,7 +75,7 @@ class PageTransformerTest extends TestCase {
 			);
 
 			$error = $this->validate(
-				array('id' => '/test', 'content' => array('+main' => Blocks::toAgent(array($stored), $Automad->ComponentCollection)))
+				array('id' => '/test', 'content' => array('+main' => Blocks::toAgent(array($stored), $Automad)))
 			);
 
 			if ($error !== null) {
@@ -147,7 +147,7 @@ class PageTransformerTest extends TestCase {
 	}
 
 	#[DataProvider('dataForTestToAgentEquals')]
-	public function testToAgentEquals(string $filePage, string $fileAgent, bool $toString) {
+	public function testToAgentEquals(string $filePage, string $fileAgent, bool $toMarkdown) {
 		$dir = __DIR__ . '/PageTransformer/toAgent';
 		$Automad = (new Mock())->createAutomad();
 		$data = FileSystem::readJson($dir . "/$filePage.json", true);
@@ -156,7 +156,7 @@ class PageTransformerTest extends TestCase {
 
 		/** @disregard */
 		$this->assertEquals(
-			json_encode($PageTransformer->toAgent($Page, $toString), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+			json_encode($PageTransformer->toAgent($Page, $toMarkdown), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
 			json_encode(FileSystem::readJson($dir . "/$fileAgent.json", true), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
 		);
 	}

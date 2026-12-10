@@ -133,7 +133,7 @@ class Block {
 			$expectedAgent,
 			$class::toAgent(
 				$block,
-				$Automad->ComponentCollection
+				$Automad
 			)
 		);
 	}
