@@ -154,11 +154,7 @@ class Buttons extends AbstractBlock {
 			}
 		}
 
-		if (empty($buttons)) {
-			return '';
-		}
-
-		return '| ' . join(' | ', $buttons) . " |\n| " . join(' | ', array_fill(0, count($buttons), ':---:')) . ' |';
+		return join("\n", $buttons);
 	}
 
 	/**

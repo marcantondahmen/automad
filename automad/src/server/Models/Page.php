@@ -667,30 +667,8 @@ class Page {
 	 * @return string
 	 */
 	public function toMarkdown(Automad $Automad): string {
-		$sitename = Str::stripTags($this->get(Fields::SITENAME));
-		$header = array_filter(
-			array(
-				$sitename ? "_{$sitename}_" : '',
-				'# ' . Str::stripTags($this->get(Fields::TITLE))
-			),
-			'strlen'
-		);
-
-		$meta = array_filter(
-			array(
-				$this->tags ? 'Tags: ' . join(', ', $this->tags) : '',
-				$this->get(Fields::DATE)
-			),
-			'strlen'
-		);
-
-		if ($meta) {
-			$header[] = join("\n", $meta);
-		}
-
 		$sections = array(
-			join("\n\n", $header),
-			$this->fieldsToMarkdown($Automad)
+			trim($this->frontmatter() . "\n\n" . $this->fieldsToMarkdown($Automad))
 		);
 
 		// The temporary error page has no URL, so pagelists would list unrelated pages.
@@ -823,6 +801,35 @@ class Page {
 		}
 
 		return join("\n\n", array_filter($content, 'strlen'));
+	}
+
+	/**
+	 * Render the page metadata as YAML frontmatter block.
+	 *
+	 * @return string
+	 */
+	private function frontmatter(): string {
+		$description = Value::asString($this->data[Fields::META_DESCRIPTION] ?? '');
+
+		$data = array_filter(
+			array(
+				'title' => html_entity_decode(Str::stripTags($this->get(Fields::TITLE))),
+				// The temporary error page has no URL.
+				'url' => $this->origUrl ? AM_SERVER . AM_BASE_INDEX . $this->origUrl : '',
+				'description' => html_entity_decode(Str::stripTags($description)),
+				'date' => $this->get(Fields::DATE),
+				'tags' => array_map('html_entity_decode', $this->tags)
+			)
+		);
+
+		$lines = array();
+
+		// JSON strings and arrays are valid YAML values.
+		foreach ($data as $key => $value) {
+			$lines[] = "$key: " . strval(json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+		}
+
+		return "---\n" . join("\n", $lines) . "\n---";
 	}
 
 	/**

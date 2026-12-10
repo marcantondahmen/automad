@@ -53,11 +53,10 @@ class PageTest extends TestCase {
 	public function testToMarkdownIsSame() {
 		$Mock = new Mock();
 		$Automad = $Mock->createAutomad();
-		$Automad->Shared->data[Fields::SITENAME] = 'Site';
 		$Page = $Automad->Context->get();
 
 		foreach (array_keys($Page->data) as $key) {
-			if (str_starts_with($key, '+') || str_starts_with($key, 'text') || $key == Fields::SITENAME) {
+			if (str_starts_with($key, '+') || str_starts_with($key, 'text')) {
 				unset($Page->data[$key]);
 			}
 		}
@@ -67,6 +66,7 @@ class PageTest extends TestCase {
 		$Page->data[Fields::THEME] = 'markdown';
 		$Page->data[Fields::TITLE] = 'Page Title';
 		$Page->data[Fields::DATE] = '2026-01-01';
+		$Page->data[Fields::META_DESCRIPTION] = 'Q&A: Test';
 		$Page->data['+aside'] = $paragraph('Aside');
 		$Page->data['+main'] = $paragraph('Main');
 		$Page->data['+empty'] = array('blocks' => array());
@@ -74,13 +74,12 @@ class PageTest extends TestCase {
 
 		$mcp = 'http://localhost/index.php/.well-known/mcp/server-card.json';
 		$expected = <<< MD
-			_Site_
-
-			# Page Title
-
-			Tags: test
-			2026-01-01
-
+			---
+			title: "Page Title"
+			url: "http://localhost/index.php/page"
+			description: "Q&A: Test"
+			date: "2026-01-01"
+			tags: ["test"]
 			---
 
 			Main

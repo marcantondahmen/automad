@@ -124,11 +124,11 @@ class ButtonsTest extends TestCase {
 		return array(
 			array(
 				'{"id": "1", "type": "buttons", "data": {"primaryText": "Blog", "primaryLink": "/blog", "secondaryText": "GitHub", "secondaryLink": "https://github.com"}, "tunes": []}',
-				"| [Blog](http://localhost/index.php/blog?format=md) | [GitHub](https://github.com) |\n| :---: | :---: |"
+				"[Blog](http://localhost/index.php/blog?format=md)\n[GitHub](https://github.com)"
 			),
 			array(
 				'{"id": "2", "type": "buttons", "data": {"primaryText": "Blog", "primaryLink": "/blog", "secondaryText": "", "secondaryLink": ""}, "tunes": []}',
-				"| [Blog](http://localhost/index.php/blog?format=md) |\n| :---: |"
+				"[Blog](http://localhost/index.php/blog?format=md)"
 			)
 		);
 	}
