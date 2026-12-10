@@ -139,9 +139,14 @@ class Embed extends AbstractBlock {
 	 * @return string
 	 */
 	public static function toMarkdown(array $block, Automad $Automad): string {
-		$url = Markdown::url(strval($block['data']['source'] ?? ''), $Automad->Context->get());
+		$Page = $Automad->Context->get();
+		$url = Markdown::url(strval($block['data']['source'] ?? ''), $Page);
 
-		return $url ? "Embed: [$url]($url)" : '';
+		if (!$url) {
+			return '';
+		}
+
+		return trim("Embed: [$url]($url)\n" . Markdown::inline(strval($block['data']['caption'] ?? ''), $Page));
 	}
 
 	/**

@@ -94,11 +94,19 @@ class ImageTest extends TestCase {
 		return array(
 			array(
 				'{"id": "1", "type": "image", "data": {"url": "image.jpg", "alt": "Alt", "caption": "Caption", "focalPoint": "50% 50%"}, "tunes": []}',
-				'![Alt](http://localhost/automad/tests/main/data/page-slug/image.jpg)'
+				"![Alt](http://localhost/automad/tests/main/data/page-slug/image.jpg)\nCaption"
 			),
 			array(
 				'{"id": "2", "type": "image", "data": {"url": "/shared/image.jpg", "alt": "", "link": "/blog", "openInNewTab": true}, "tunes": []}',
 				'[![](http://localhost/shared/image.jpg)](http://localhost/index.php/blog?format=md)'
+			),
+			array(
+				'{"id": "3", "type": "image", "data": {"url": "/shared/image.jpg", "alt": "", "link": "/blog", "caption": "A <b>bold</b> caption"}, "tunes": []}',
+				"[![](http://localhost/shared/image.jpg)](http://localhost/index.php/blog?format=md)\nA **bold** caption"
+			),
+			array(
+				'{"id": "4", "type": "image", "data": {"url": "", "caption": "Caption"}, "tunes": []}',
+				''
 			)
 		);
 	}

@@ -135,9 +135,14 @@ class Video extends AbstractBlock {
 	 * @return string
 	 */
 	public static function toMarkdown(array $block, Automad $Automad): string {
-		$url = Markdown::url(strval($block['data']['url'] ?? ''), $Automad->Context->get());
+		$Page = $Automad->Context->get();
+		$url = Markdown::url(strval($block['data']['url'] ?? ''), $Page);
 
-		return $url ? "Video: [$url]($url)" : '';
+		if (!$url) {
+			return '';
+		}
+
+		return trim("Video: [$url]($url)\n" . Markdown::inline(strval($block['data']['caption'] ?? ''), $Page));
 	}
 
 	/**

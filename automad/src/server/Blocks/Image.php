@@ -212,11 +212,11 @@ class Image extends AbstractBlock {
 
 		$image = Markdown::image(strval($data['alt'] ?? ''), strval($data['url']), $Page);
 
-		if (empty($data['link'])) {
-			return $image;
+		if (!empty($data['link'])) {
+			$image = Markdown::link($image, strval($data['link']), $Page);
 		}
 
-		return Markdown::link($image, strval($data['link']), $Page);
+		return trim("$image\n" . Markdown::inline(strval($data['caption'] ?? ''), $Page));
 	}
 
 	/**

@@ -94,6 +94,23 @@ class VideoTest extends TestCase {
 		);
 	}
 
+	public static function dataForTestToMarkdownIsSame() {
+		return array(
+			array(
+				'{"id": "1", "type": "video", "data": {"url": "https://domain.com/video.mp4"}, "tunes": []}',
+				'Video: [https://domain.com/video.mp4](https://domain.com/video.mp4)'
+			),
+			array(
+				'{"id": "2", "type": "video", "data": {"url": "https://domain.com/video.mp4", "caption": "A <b>bold</b> caption"}, "tunes": []}',
+				"Video: [https://domain.com/video.mp4](https://domain.com/video.mp4)\nA **bold** caption"
+			),
+			array(
+				'{"id": "3", "type": "video", "data": {"url": "", "caption": "Caption"}, "tunes": []}',
+				''
+			)
+		);
+	}
+
 	#[DataProvider('dataForTestSearchAndReplaceIsSame')]
 	public function testSearchAndReplaceIsSame(
 		string $search,
@@ -123,5 +140,10 @@ class VideoTest extends TestCase {
 		string $expectedAgentJson
 	) {
 		Block::testToAgent($this, 'Video', $blockJson, $expectedAgentJson);
+	}
+
+	#[DataProvider('dataForTestToMarkdownIsSame')]
+	public function testToMarkdownIsSame(string $blockJson, string $expectedMarkdown) {
+		Block::testToMarkdown($this, 'Video', $blockJson, $expectedMarkdown);
 	}
 }
