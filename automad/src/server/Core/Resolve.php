@@ -36,6 +36,7 @@
 namespace Automad\Core;
 
 use Automad\Models\Page;
+use Automad\Routes;
 use Automad\System\FileSystem;
 
 defined('AUTOMAD') or die('Direct access not permitted!');
@@ -52,6 +53,11 @@ defined('AUTOMAD') or die('Direct access not permitted!');
  * @license See LICENSE.md for license information
  */
 class Resolve {
+	/**
+	 * The query parameter that is appended to internal page links in markdown.
+	 */
+	private const MARKDOWN_PARAM = 'format=md';
+
 	/**
 	 * Resolve absolute URLs (starting with a slash) to the domain.
 	 *
@@ -118,6 +124,39 @@ class Resolve {
 
 		// Relative to page
 		return AM_BASE_DIR . AM_DIR_PAGES . $pagePath . $filePath;
+	}
+
+	/**
+	 * Resolve a URL that is used in markdown to be absolute. Internal links to pages get the format query parameter
+	 * appended. External URLs, files, reserved routes such as the dashboard, anchors and other
+	 * protocols such as mailto are not modified.
+	 *
+	 * @param string $url
+	 * @param Page $Page
+	 * @return string
+	 */
+	public static function markdownUrl(string $url, Page $Page): string {
+		$url = trim($url);
+
+		if ($url === '' || str_starts_with($url, '#') || str_starts_with($url, '//') || preg_match('/(:\/\/|^[a-z]+:)/i', $url)) {
+			return $url;
+		}
+
+		$isFile = FileSystem::isAllowedFileType($url);
+		$url = self::relativeUrlToBase($url, $Page);
+		$path = strval(preg_replace('/[?#].*$/', '', $url));
+		$isReserved = in_array('/' . explode('/', trim($path, '/'))[0], Routes::getReserved());
+		$url = str_replace(' ', '%20', self::absoluteUrlToDomain($url));
+
+		if ($isFile || $isReserved) {
+			return $url;
+		}
+
+		$parts = explode('#', $url, 2);
+		$separator = str_contains($parts[0], '?') ? '&' : '?';
+		$fragment = isset($parts[1]) ? '#' . $parts[1] : '';
+
+		return $parts[0] . $separator . self::MARKDOWN_PARAM . $fragment;
 	}
 
 	/**

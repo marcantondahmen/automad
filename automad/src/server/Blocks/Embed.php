@@ -40,6 +40,7 @@ use Automad\Blocks\Utils\Attr;
 use Automad\Blocks\Utils\EmbedResolver;
 use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
+use Automad\Core\Resolve;
 use Automad\Models\ComponentCollection;
 use Automad\Models\Search\Replacement;
 
@@ -140,7 +141,7 @@ class Embed extends AbstractBlock {
 	 */
 	public static function toMarkdown(array $block, Automad $Automad): string {
 		$Page = $Automad->Context->get();
-		$url = Markdown::url(strval($block['data']['source'] ?? ''), $Page);
+		$url = Resolve::markdownUrl(strval($block['data']['source'] ?? ''), $Page);
 
 		if (!$url) {
 			return '';

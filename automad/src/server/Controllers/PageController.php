@@ -63,10 +63,15 @@ class PageController {
 	public static function render(): string {
 		$format = Request::negotiateResponseFormat();
 
-		header('Vary: Accept, User-Agent');
+		header('Vary: Accept');
+
+		$url = AM_SERVER . AM_BASE_INDEX . AM_REQUEST;
 
 		if ($format == 'md') {
 			header('Content-Type: text/markdown; charset=utf-8');
+			header("Link: <$url>; rel=\"canonical\"");
+		} else {
+			header("Link: <$url?format=md>; rel=\"alternate\"; type=\"text/markdown\"");
 		}
 
 		$Cache = new Cache($format);
@@ -90,7 +95,10 @@ class PageController {
 
 		// Redirect page, if the defined URL variable differs from the original URL.
 		if ($Page->url != $Page->origUrl) {
-			$url = Resolve::absoluteUrlToRoot(Resolve::relativeUrlToBase($Page->url, $Page));
+			$url = $format == 'md'
+				? Resolve::markdownUrl($Page->url, $Page)
+				: Resolve::absoluteUrlToRoot(Resolve::relativeUrlToBase($Page->url, $Page));
+
 			header('Location: ' . $url, true, 301);
 			exit();
 		}

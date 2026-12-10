@@ -23,10 +23,16 @@ class RequestTest extends TestCase {
 			array('', array('md' => ''), 'md'),
 			array('', array('format' => 'html'), 'html'),
 			array('', array('format' => array('md')), 'html'),
-			array('*/*', array(), 'md', 'curl/8.7.1'),
-			array('', array(), 'md', 'curl/8.7.1'),
-			array('text/html', array(), 'html', 'curl/8.7.1'),
-			array('*/*', array(), 'html', 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0')
+			array('*/*', array(), 'html')
+		);
+	}
+
+	public static function dataForTestPageIsSame() {
+		return array(
+			array('/', '/'),
+			array('/blog/my-page.html', '/blog/my-page.html'),
+			array('/"><b>page', '/bpage'),
+			array("/blog'/<i>page", '/blog/ipage')
 		);
 	}
 
@@ -43,12 +49,11 @@ class RequestTest extends TestCase {
 	}
 
 	#[DataProvider('dataForTestNegotiateResponseFormatIsSame')]
-	public function testNegotiateResponseFormatIsSame(string $accept, array $query, string $expected, string $userAgent = '') {
+	public function testNegotiateResponseFormatIsSame(string $accept, array $query, string $expected) {
 		$server = $_SERVER;
 		$get = $_GET;
 
 		$_SERVER['HTTP_ACCEPT'] = $accept;
-		$_SERVER['HTTP_USER_AGENT'] = $userAgent;
 		$_GET = $query;
 
 		$format = Request::negotiateResponseFormat();
@@ -58,6 +63,21 @@ class RequestTest extends TestCase {
 
 		/** @disregard */
 		$this->assertSame($expected, $format);
+	}
+
+	#[DataProvider('dataForTestPageIsSame')]
+	public function testPageIsSame(string $path, string $expected) {
+		$server = $_SERVER;
+
+		$_SERVER['QUERY_STRING'] = '';
+		$_SERVER['PATH_INFO'] = $path;
+
+		$page = Request::page();
+
+		$_SERVER = $server;
+
+		/** @disregard */
+		$this->assertSame($expected, $page);
 	}
 
 	#[DataProvider('dataForTestTrailingSlashRedirectIsLocal')]

@@ -37,8 +37,6 @@ namespace Automad\Blocks\Utils;
 
 use Automad\Core\Resolve;
 use Automad\Models\Page;
-use Automad\Routes;
-use Automad\System\FileSystem;
 
 defined('AUTOMAD') or die('Direct access not permitted!');
 
@@ -51,11 +49,6 @@ defined('AUTOMAD') or die('Direct access not permitted!');
  */
 class Markdown {
 	/**
-	 * The query parameter that is appended to internal page links.
-	 */
-	const FORMAT_PARAM = 'format=md';
-
-	/**
 	 * Create a markdown image.
 	 *
 	 * @param string $alt
@@ -64,7 +57,7 @@ class Markdown {
 	 * @return string
 	 */
 	public static function image(string $alt, string $url, Page $Page): string {
-		return '![' . $alt . '](' . self::url($url, $Page) . ')';
+		return '![' . $alt . '](' . Resolve::markdownUrl($url, $Page) . ')';
 	}
 
 	/**
@@ -98,39 +91,6 @@ class Markdown {
 	 * @return string
 	 */
 	public static function link(string $text, string $url, Page $Page): string {
-		return '[' . $text . '](' . self::url($url, $Page) . ')';
-	}
-
-	/**
-	 * Resolve a URL to be absolute. Internal links to pages get the format query parameter
-	 * appended. External URLs, files, reserved routes such as the dashboard, anchors and other
-	 * protocols such as mailto are not modified.
-	 *
-	 * @param string $url
-	 * @param Page $Page
-	 * @return string
-	 */
-	public static function url(string $url, Page $Page): string {
-		$url = trim($url);
-
-		if ($url === '' || str_starts_with($url, '#') || str_starts_with($url, '//') || preg_match('/(:\/\/|^[a-z]+:)/i', $url)) {
-			return $url;
-		}
-
-		$isFile = FileSystem::isAllowedFileType($url);
-		$url = Resolve::relativeUrlToBase($url, $Page);
-		$path = strval(preg_replace('/[?#].*$/', '', $url));
-		$isReserved = in_array('/' . explode('/', trim($path, '/'))[0], Routes::getReserved());
-		$url = str_replace(' ', '%20', Resolve::absoluteUrlToDomain($url));
-
-		if ($isFile || $isReserved) {
-			return $url;
-		}
-
-		$parts = explode('#', $url, 2);
-		$separator = str_contains($parts[0], '?') ? '&' : '?';
-		$fragment = isset($parts[1]) ? '#' . $parts[1] : '';
-
-		return $parts[0] . $separator . self::FORMAT_PARAM . $fragment;
+		return '[' . $text . '](' . Resolve::markdownUrl($url, $Page) . ')';
 	}
 }

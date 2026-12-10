@@ -39,6 +39,7 @@ use Automad\Blocks\Schema\AgentFieldSchema;
 use Automad\Blocks\Utils\Attr;
 use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
+use Automad\Core\Resolve;
 use Automad\Models\ComponentCollection;
 use Automad\Models\Search\Replacement;
 use Automad\System\FileSystem;
@@ -136,7 +137,7 @@ class Video extends AbstractBlock {
 	 */
 	public static function toMarkdown(array $block, Automad $Automad): string {
 		$Page = $Automad->Context->get();
-		$url = Markdown::url(strval($block['data']['url'] ?? ''), $Page);
+		$url = Resolve::markdownUrl(strval($block['data']['url'] ?? ''), $Page);
 
 		if (!$url) {
 			return '';
