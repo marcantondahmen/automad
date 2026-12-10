@@ -86,7 +86,9 @@ class Sitemap {
 			// Only include "real" URLs and not aliases and skip private pages
 			// that are part of the collection for authenticated users.
 			if ($Page->url === $Page->get(Fields::ORIG_URL) && !$Page->private) {
-				$xml .= "<url><loc>{$base}{$Page->url}</loc></url>";
+				$lastModified = $Page->data[Fields::TIME_LAST_MODIFIED] ?? '';
+				$lastmod = $lastModified ? "<lastmod>$lastModified</lastmod>" : '';
+				$xml .= "<url><loc>{$base}{$Page->url}</loc>$lastmod</url>";
 			}
 		}
 
