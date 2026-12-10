@@ -37,6 +37,9 @@ class ProviderTest extends TestCase {
 				'page_tree',
 				'page_update',
 				'pagelist_template_list',
+				'shared_publish',
+				'shared_read',
+				'shared_update',
 				'snippet_list',
 				'tag_list'
 			)

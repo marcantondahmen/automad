@@ -183,4 +183,13 @@ class Snippet extends AbstractBlock {
 			)
 		);
 	}
+
+	/**
+	 * Snippets are rendered without a wrapping element and therefore don't have any tunes.
+	 *
+	 * @return bool
+	 */
+	protected static function hasTunes(): bool {
+		return false;
+	}
 }

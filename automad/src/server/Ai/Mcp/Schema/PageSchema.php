@@ -102,6 +102,10 @@ class PageSchema {
 						'type'=> 'string'
 					)
 				),
+				'css' => array(
+					'type' => 'string',
+					'description' => 'Custom CSS that is only added to this page. The CSS must be human-readable, with one declaration per line and an indentation of 2 spaces, and never be minified.'
+				),
 				'content' => array(
 					'type' => 'object',
 					'description'=> 'Content for the +... fields (+main, +hero, etc.) provided by the selected template. Critical: all content fields start with a `+` symbol! Do not remove that `+` symbol!',
@@ -480,6 +484,13 @@ class PageSchema {
 					),
 					'description' => 'Optional tags assigned to the page. Skip it in order to keep the current tags or use an empty array in order to remove all tags.'
 				),
+				'css' => array(
+					'anyOf' => array(
+						array('type' => 'string'),
+						array('type' => 'null')
+					),
+					'description' => 'Custom CSS that is only added to this page. The CSS must be human-readable, with one declaration per line and an indentation of 2 spaces, and never be minified. It replaces the current CSS of the page. Skip it in order to keep the current CSS or use an empty string in order to remove it.'
+				),
 				'content' => array(
 					'anyOf' => array(
 						array(
@@ -849,6 +860,10 @@ class PageSchema {
 				'date' => array(
 					'type' => 'string',
 					'description' => 'The page date in the ISO 8601 date-time format. Empty when the page has no date.'
+				),
+				'css' => array(
+					'type' => 'string',
+					'description' => 'Custom CSS that is only added to this page.'
 				),
 				'content' => array(
 					'description' => <<< TXT

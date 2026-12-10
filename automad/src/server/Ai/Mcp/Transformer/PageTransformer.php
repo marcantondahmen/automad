@@ -103,12 +103,15 @@ class PageTransformer {
 		$data = array(
 			...$this->baseData($Page),
 			'date' => $Page->get(Fields::DATE),
+			// Don't use `$Page->get()` here, since it falls back to the shared CSS.
+			'css' => Value::asString($Page->data[Fields::CUSTOM_CSS] ?? ''),
 			'content' => array(),
 			'meta' => array()
 		);
 
 		$transform = $blocksToString ? 'toString' : 'toAgent';
 		$excludeFromMeta = array(
+			Fields::CUSTOM_CSS,
 			Fields::HIDDEN,
 			Fields::PRIVATE,
 			Fields::URL,
@@ -153,6 +156,7 @@ class PageTransformer {
 	 * @param bool|null $hidden
 	 * @param array|null $tags
 	 * @param array|null $content
+	 * @param string|null $css
 	 * @return array
 	 */
 	public function updateFromAgent(
@@ -164,7 +168,8 @@ class PageTransformer {
 		?bool $private = null,
 		?bool $hidden = null,
 		?array $tags = null,
-		?array $content = null
+		?array $content = null,
+		?string $css = null
 	): array {
 		$data = array_filter(
 			$Page->data,
@@ -203,6 +208,10 @@ class PageTransformer {
 
 		if ($tags !== null) {
 			$data[Fields::TAGS] = join(', ', $tags);
+		}
+
+		if ($css !== null) {
+			$data[Fields::CUSTOM_CSS] = $css;
 		}
 
 		$data = array_filter($data, fn ($value) => !empty($value));

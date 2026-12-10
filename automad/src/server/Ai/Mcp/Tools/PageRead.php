@@ -81,6 +81,9 @@ class PageRead extends AbstractTool {
 			The `meta` field contains additional meta data and settings
 			such as the template, last modification date, the url etc.
 		
+			The `css` field contains the custom CSS that is only added to this page.
+			Use the `shared_read` tool in order to get the global CSS of the site.
+
 			The `files` field contains all files that are attached to the page.
 			Those files can be linked as is in image or gallery blocks, all
 			paths are resolved automatically by the render engine.
@@ -101,7 +104,8 @@ class PageRead extends AbstractTool {
 				"publicationState": "published",
 				"private": false,
 				"hidden": false,
-				"tags": ["..."]
+				"tags": ["..."],
+				"css": "",
 				"content": {"+main": [ ...blocks with id, type, data... ]},
 				"meta": {"template": "page_sidebar", "title": "About", ":lastModified": "..."}
 			}

@@ -87,6 +87,40 @@ class PageTransformerTest extends TestCase {
 		$this->assertSame(array(), $invalid, 'Block types with output that is not valid input for the update schema.');
 	}
 
+	public function testCss() {
+		$Automad = (new Mock())->createAutomad();
+		$PageTransformer = new PageTransformer($Automad);
+		$Page = $this->createPageWithMetaData();
+		$Page->data[Fields::PUBLICATION_STATE] = 'published';
+
+		// The CSS of the shared data must not become part of the page.
+		/** @disregard */
+		$this->assertNotEmpty($Automad->Shared->get(Fields::CUSTOM_CSS));
+		/** @disregard */
+		$this->assertSame('', $PageTransformer->toAgent($Page)['css']);
+		/** @disregard */
+		$this->assertArrayNotHasKey(Fields::CUSTOM_CSS, $PageTransformer->updateFromAgent($Page));
+
+		$Page->data[Fields::CUSTOM_CSS] = '.hero { color: red; }';
+		$agent = $PageTransformer->toAgent($Page);
+
+		/** @disregard */
+		$this->assertSame('.hero { color: red; }', $agent['css']);
+		/** @disregard */
+		$this->assertArrayNotHasKey(Fields::CUSTOM_CSS, $agent['meta']);
+		/** @disregard */
+		$this->assertValidUpdateInput($agent, 'page with attributes and css');
+		/** @disregard */
+		$this->assertArrayHasKey('attributes', $agent['content']['+main'][2]);
+
+		/** @disregard */
+		$this->assertSame('.hero { color: red; }', $PageTransformer->updateFromAgent($Page)[Fields::CUSTOM_CSS]);
+		/** @disregard */
+		$this->assertSame('.new {}', $PageTransformer->updateFromAgent($Page, css: '.new {}')[Fields::CUSTOM_CSS]);
+		/** @disregard */
+		$this->assertArrayNotHasKey(Fields::CUSTOM_CSS, $PageTransformer->updateFromAgent($Page, css: ''));
+	}
+
 	public function testPageIsValidUpdateInput() {
 		$Automad = (new Mock())->createAutomad();
 		$data = FileSystem::readJson(__DIR__ . '/PageTransformer/toAgent/page.json', true);

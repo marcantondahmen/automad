@@ -123,11 +123,18 @@ class PageUpdate extends AbstractTool {
 			- Only the `id` is required. Properties that are omitted or `null` keep their
 			  current value on the existing page.
 			- Use an empty value in order to clear a property: `date`, `theme`, `private` or
-			  `hidden` as `false` and `tags` as an empty array. Removing the `theme` falls back
+			  `hidden` as `false`, `css` as an empty string and `tags` as an empty array. Removing the `theme` falls back
 			  to the shared theme. The `title` can not be cleared.
 			- Send an empty array for a content field in order to remove all of its blocks.
 			- Blocks missing from a field's array are deleted.
 			- The order of the array is the order on the page.
+
+			Blocks can be styled with custom CSS classes. Set the `attributes.class` property of a block and define
+			the rules for that class in the `css` property, which is only added to this page. Use the global `css` of
+			the `shared_update` tool instead for rules that are used on multiple pages. The `attributes.id` property
+			is the HTML id of a block, for example for anchor links. It is not related to the `id` of the block itself.
+			The `attributes` of existing blocks are kept when they are omitted. Use an empty string in order to remove one.
+			The `css` property replaces the whole CSS of the page, so include the rules that should be kept.
 
 			The `tags` field is used to tag a page with some common labels. Pages that share tags are considered "related".
 			The `tags` array replaces all current tags of the page, so include the tags that should be kept.
@@ -158,7 +165,8 @@ class PageUpdate extends AbstractTool {
 			?bool $private = null,
 			?bool $hidden = null,
 			?array $tags = null,
-			?array $content = null
+			?array $content = null,
+			?string $css = null
 		) {
 			$id = (new PageIdTransformer())->fromInput($id);
 			$Automad = Automad::fromCache();
@@ -190,7 +198,8 @@ class PageUpdate extends AbstractTool {
 				$private,
 				$hidden,
 				$tags,
-				$content
+				$content,
+				$css
 			);
 
 			$Page->save($data, $data[Fields::TEMPLATE] ?? '');
