@@ -176,6 +176,10 @@ class Request {
 
 		$request = '/' . trim($request, '/');
 
+		// The path is part of the rendered HTML. Since page URLs never contain quotes or angle brackets,
+		// those are removed in order to prevent injecting markup.
+		$request = str_replace(array('"', "'", '<', '>'), '', $request);
+
 		Debug::log($request, 'Requested page');
 
 		return $request;
