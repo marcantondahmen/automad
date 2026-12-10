@@ -50,6 +50,37 @@ class PageTest extends TestCase {
 		$this->assertEquals($default['blocks'][0]['data']['text'], 'test');
 	}
 
+	public function testToMarkdown404IsSame() {
+		$Mock = new Mock();
+		$Automad = $Mock->createAutomad();
+		$Page = new Page(
+			array(
+				Fields::TEMPLATE => Page::TEMPLATE_NAME_404,
+				Fields::TITLE => '404'
+			),
+			$Automad->Shared
+		);
+
+		$mcp = 'http://localhost/index.php/.well-known/mcp/server-card.json';
+		$expected = <<< MD
+			---
+			title: "404"
+			---
+
+			---
+
+			This page could not be found. Go to the [homepage](http://localhost/?format=md).
+
+			---
+
+			This site provides an MCP server for structured access to its content. Server card: [$mcp]($mcp)
+
+			MD;
+
+		/** @disregard */
+		$this->assertSame($expected, $Page->toMarkdown($Automad));
+	}
+
 	public function testToMarkdownIsSame() {
 		$Mock = new Mock();
 		$Automad = $Mock->createAutomad();
@@ -90,6 +121,12 @@ class PageTest extends TestCase {
 
 			---
 
+			## Parent pages:
+
+			- [Home](http://localhost/?format=md)
+
+			---
+
 			## Related pages:
 
 			- [Home](http://localhost/?format=md)
@@ -103,7 +140,7 @@ class PageTest extends TestCase {
 
 			---
 
-			Agents: this site provides an MCP server for structured access to its content. Server card: [$mcp]($mcp)
+			This site provides an MCP server for structured access to its content. Server card: [$mcp]($mcp)
 
 			MD;
 

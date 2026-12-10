@@ -672,7 +672,13 @@ class Page {
 		);
 
 		// The temporary error page has no URL, so pagelists would list unrelated pages.
-		if ($this->template != Page::TEMPLATE_NAME_404) {
+		if ($this->template == Page::TEMPLATE_NAME_404) {
+			$sections[] = 'This page could not be found. Go to the ' . Markdown::link('homepage', '/', $this) . '.';
+		} else {
+			if ($parents = $this->pagelistToMarkdown($Automad, 'breadcrumbs')) {
+				$sections[] = "## Parent pages:\n\n$parents";
+			}
+
 			if ($related = $this->pagelistToMarkdown($Automad, 'related')) {
 				$sections[] = "## Related pages:\n\n$related";
 			}
@@ -684,7 +690,7 @@ class Page {
 
 		if (AM_MCP_SERVER_ENABLED) {
 			$card = AM_SERVER . AM_BASE_INDEX . Card::JSON_PATH;
-			$sections[] = "Agents: this site provides an MCP server for structured access to its content. Server card: [$card]($card)";
+			$sections[] = "This site provides an MCP server for structured access to its content. Server card: [$card]($card)";
 		}
 
 		return join("\n\n---\n\n", array_filter($sections, 'strlen')) . "\n";
@@ -833,15 +839,15 @@ class Page {
 	}
 
 	/**
-	 * Render a list of related or child pages as markdown.
+	 * Render a list of parent, related or child pages as markdown.
 	 *
 	 * @param Automad $Automad
-	 * @param 'children'|'related' $type
+	 * @param 'breadcrumbs'|'children'|'related' $type
 	 * @return string
 	 */
 	private function pagelistToMarkdown(Automad $Automad, string $type): string {
 		$Pagelist = $Automad->Pagelist;
-		$Pagelist->config(array_merge($Pagelist->getDefaults(), array('type' => $type)));
+		$Pagelist->config(array_merge($Pagelist->getDefaults(), array('type' => $type, 'excludeCurrent' => true)));
 
 		return join(
 			"\n",
