@@ -61,7 +61,7 @@ class PageTest extends TestCase {
 			$Automad->Shared
 		);
 
-		$mcp = 'http://localhost/index.php/.well-known/mcp/server-card.json';
+		$mcp = 'http://localhost/index.php/mcp/server-card';
 		$expected = <<< MD
 			---
 			title: "404"
@@ -98,18 +98,21 @@ class PageTest extends TestCase {
 		$Page->data[Fields::TITLE] = 'Page Title';
 		$Page->data[Fields::DATE] = '2026-01-01';
 		$Page->data[Fields::META_DESCRIPTION] = 'Q&A: Test';
+		$Page->data[Fields::TIME_LAST_MODIFIED] = '2026-01-02T10:00:00+00:00';
+		$Automad->getPage('/page/subpage')->data[Fields::META_DESCRIPTION] = "First\nSecond";
 		$Page->data['+aside'] = $paragraph('Aside');
 		$Page->data['+main'] = $paragraph('Main');
 		$Page->data['+empty'] = array('blocks' => array());
 		$Page->data['textTeaser'] = 'Teaser *md*';
 
-		$mcp = 'http://localhost/index.php/.well-known/mcp/server-card.json';
+		$mcp = 'http://localhost/index.php/mcp/server-card';
 		$expected = <<< MD
 			---
 			title: "Page Title"
 			url: "http://localhost/index.php/page"
 			description: "Q&A: Test"
 			date: "2026-01-01"
+			lastModified: "2026-01-02T10:00:00+00:00"
 			tags: ["test"]
 			---
 
@@ -130,13 +133,13 @@ class PageTest extends TestCase {
 			## Related pages:
 
 			- [Home](http://localhost/?format=md)
-			- [Subpage](http://localhost/index.php/page/subpage?format=md)
+			- [Subpage](http://localhost/index.php/page/subpage?format=md): First Second
 
 			---
 
 			## More:
 
-			- [Subpage](http://localhost/index.php/page/subpage?format=md)
+			- [Subpage](http://localhost/index.php/page/subpage?format=md): First Second
 
 			---
 
