@@ -22,7 +22,11 @@ class RequestTest extends TestCase {
 			array('', array('format' => 'markdown'), 'md'),
 			array('', array('md' => ''), 'md'),
 			array('', array('format' => 'html'), 'html'),
-			array('', array('format' => array('md')), 'html')
+			array('', array('format' => array('md')), 'html'),
+			array('*/*', array(), 'md', 'curl/8.7.1'),
+			array('', array(), 'md', 'curl/8.7.1'),
+			array('text/html', array(), 'html', 'curl/8.7.1'),
+			array('*/*', array(), 'html', 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0')
 		);
 	}
 
@@ -39,11 +43,12 @@ class RequestTest extends TestCase {
 	}
 
 	#[DataProvider('dataForTestNegotiateResponseFormatIsSame')]
-	public function testNegotiateResponseFormatIsSame(string $accept, array $query, string $expected) {
+	public function testNegotiateResponseFormatIsSame(string $accept, array $query, string $expected, string $userAgent = '') {
 		$server = $_SERVER;
 		$get = $_GET;
 
 		$_SERVER['HTTP_ACCEPT'] = $accept;
+		$_SERVER['HTTP_USER_AGENT'] = $userAgent;
 		$_GET = $query;
 
 		$format = Request::negotiateResponseFormat();

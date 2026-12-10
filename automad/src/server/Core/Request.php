@@ -62,8 +62,8 @@ class Request {
 
 	/**
 	 * Negotiate the response format of a page request. Markdown is returned when the Accept header
-	 * ranks text/markdown above text/html, or as a fallback when the query string contains
-	 * format=md, format=markdown or md.
+	 * ranks text/markdown above text/html, when the user agent is curl and text/html is not explicitly
+	 * accepted, or as a fallback when the query string contains format=md, format=markdown or md.
 	 *
 	 * @return 'html'|'md'
 	 */
@@ -93,6 +93,11 @@ class Request {
 			if (!$html || $md['quality'] > $html['quality'] || ($md['quality'] == $html['quality'] && $md['position'] < $html['position'])) {
 				return 'md';
 			}
+		}
+
+		// Return markdown to curl by default, unless HTML is explicitly requested.
+		if (!$html && str_starts_with(strtolower(strval($_SERVER['HTTP_USER_AGENT'] ?? '')), 'curl/')) {
+			return 'md';
 		}
 
 		if (isset($_GET['md']) || in_array($_GET['format'] ?? '', array('md', 'markdown'), true)) {

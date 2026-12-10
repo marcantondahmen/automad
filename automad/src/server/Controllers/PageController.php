@@ -63,7 +63,7 @@ class PageController {
 	public static function render(): string {
 		$format = Request::negotiateResponseFormat();
 
-		header('Vary: Accept');
+		header('Vary: Accept, User-Agent');
 
 		if ($format == 'md') {
 			header('Content-Type: text/markdown; charset=utf-8');
