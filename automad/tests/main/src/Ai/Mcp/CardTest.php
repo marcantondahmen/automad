@@ -2,81 +2,68 @@
 
 namespace Automad\Ai\Mcp;
 
-use Automad\Core\Str;
-use Automad\Test\Mock;
 use PHPUnit\Framework\TestCase;
 
 class CardTest extends TestCase {
-	public function testCardAuthentication() {
+	public function testCatalogIsSame() {
+		/** @disregard */
+		$this->assertSame(
+			array(
+				'specVersion' => '0.9',
+				'entries' => array(
+					array(
+						'identifier' => 'urn:air:localhost:automad:mcp',
+						'type' => 'application/mcp-server-card+json',
+						'url' => 'http://localhost/index.php/mcp/server-card'
+					)
+				)
+			),
+			Card::catalog()
+		);
+	}
+
+	public function testGetIsValid() {
 		$card = Card::get();
 
 		/** @disregard */
-		$this->assertSame(false, $card['authentication']['required']);
+		$this->assertMatchesRegularExpression('#^[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+$#', $card['name']);
 		/** @disregard */
-		$this->assertSame(array('bearer'), $card['authentication']['schemes']);
+		$this->assertSame('localhost/automad', $card['name']);
+		/** @disregard */
+		$this->assertSame(AM_VERSION, $card['version']);
+		/** @disregard */
+		$this->assertSame('Automad (localhost)', $card['title']);
+		/** @disregard */
+		$this->assertLessThanOrEqual(100, strlen($card['description']));
 	}
 
-	public function testCardCapabilities() {
-		$card = Card::get();
+	public function testGetRemote() {
+		$remote = Card::get()['remotes'][0];
 
 		/** @disregard */
-		$this->assertSame(array('tools'), array_keys($card['capabilities']));
+		$this->assertSame('streamable-http', $remote['type']);
 		/** @disregard */
-		$this->assertSame(array('dynamic'), $card['tools']);
+		$this->assertSame(AM_SERVER . AM_BASE_INDEX . AM_MCP_SERVER_URL, $remote['url']);
 		/** @disregard */
-		$this->assertArrayNotHasKey('resources', $card);
+		$this->assertFalse($remote['headers'][0]['isRequired']);
 		/** @disregard */
-		$this->assertArrayNotHasKey('prompts', $card);
-	}
-
-	public function testCardIsJsonSerializable() {
-		$json = json_encode(Card::get());
-		$data = json_decode(strval($json), true);
-
-		/** @disregard */
-		$this->assertIsArray($data);
-		/** @disregard */
-		$this->assertSame(array(), $data['capabilities']['tools']);
-	}
-
-	public function testCardServerInfo() {
-		$card = Card::get();
-		$host = preg_replace('#^https?://#i', '', AM_SERVER);
-
-		/** @disregard */
-		$this->assertSame('automad-' . Str::sanitize($host, true), $card['serverInfo']['name']);
-		/** @disregard */
-		$this->assertSame("Automad ($host)", $card['serverInfo']['title']);
-		/** @disregard */
-		$this->assertSame(AM_VERSION, $card['serverInfo']['version']);
-	}
-
-	public function testCardTransport() {
-		$card = Card::get();
-
-		/** @disregard */
-		$this->assertSame('streamable-http', $card['transport']['type']);
-		/** @disregard */
-		$this->assertSame(AM_BASE_INDEX . AM_MCP_SERVER_URL, $card['transport']['endpoint']);
+		$this->assertSame(
+			array('2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25', '2026-07-28'),
+			$remote['supportedProtocolVersions']
+		);
 	}
 
 	public function testHtmlContent() {
 		$html = Card::html();
 		$card = Card::get();
-		$Automad = new Mock();
 
 		/** @disregard */
 		$this->assertStringStartsWith('<!DOCTYPE html>', $html);
 		/** @disregard */
-		$this->assertStringContainsString(htmlspecialchars($card['serverInfo']['title'], ENT_QUOTES), $html);
+		$this->assertStringContainsString(htmlspecialchars($card['title'], ENT_QUOTES), $html);
 		/** @disregard */
-		$this->assertStringContainsString(htmlspecialchars(AM_SERVER . $card['transport']['endpoint'], ENT_QUOTES), $html);
+		$this->assertStringContainsString(htmlspecialchars($card['remotes'][0]['url'], ENT_QUOTES), $html);
 		/** @disregard */
-		$this->assertStringContainsString('/.well-known/mcp/server-card.json', $html);
-	}
-
-	public function testJsonMatchesCard() {
-		/** @disregard */
-		$this->assertSame(json_decode(json_encode(Card::get()), true), json_decode(Card::json(), true));
+		$this->assertStringContainsString('/mcp/server-card', $html);
 	}
 }
