@@ -70,19 +70,16 @@ class SharedTransformer {
 	 * All fields that are not exposed to agents are kept as they are.
 	 *
 	 * @param array $data
-	 * @param string|null $theme
 	 * @param string|null $sitename
 	 * @param string|null $css
 	 * @return array
 	 */
 	public function updateFromAgent(
 		array $data,
-		?string $theme = null,
 		?string $sitename = null,
 		?string $css = null
 	): array {
 		$updates = array(
-			Fields::THEME => $theme,
 			Fields::SITENAME => $sitename,
 			Fields::CUSTOM_CSS => $css
 		);

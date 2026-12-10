@@ -38,11 +38,5 @@ class SharedTransformerTest extends TestCase {
 			array(...$data, Fields::SITENAME => 'New', Fields::CUSTOM_CSS => ''),
 			$SharedTransformer->updateFromAgent($data, sitename: 'New', css: '')
 		);
-
-		/** @disregard */
-		$this->assertSame(
-			array(...$data, Fields::THEME => 'new-theme'),
-			$SharedTransformer->updateFromAgent($data, theme: 'new-theme')
-		);
 	}
 }

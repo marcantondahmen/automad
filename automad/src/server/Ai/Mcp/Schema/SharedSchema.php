@@ -62,10 +62,6 @@ class SharedSchema {
 			'description' => 'The input schema for updating the shared data of an Automad website.',
 			'type' => 'object',
 			'properties' => array(
-				'theme' => array(
-					'anyOf' => $optionalString,
-					'description' => 'The theme that is used by all pages that do not define their own theme. Use the `page_template_list` tool to get a list of available themes. Skip it in order to keep the current theme.'
-				),
 				'sitename' => array(
 					'anyOf' => $optionalString,
 					'description' => 'The name of the website. Skip it in order to keep the current name or use an empty string in order to fall back to the server name.'

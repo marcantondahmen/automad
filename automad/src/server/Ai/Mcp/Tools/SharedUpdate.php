@@ -42,7 +42,6 @@ use Automad\Core\Messenger;
 use Automad\Models\Shared;
 use Automad\Stores\DataStore;
 use Automad\Stores\PublicationState;
-use Automad\System\ThemeCollection;
 use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
 
@@ -80,12 +79,11 @@ class SharedUpdate extends AbstractTool {
 			Update the shared data that is used by all pages of the site.
 
 			Changes affect the whole site. In order to only change a single page, use
-			the `theme` and `css` properties of the `page_update` tool instead.
+			the `css` property of the `page_update` tool instead. The shared theme can only
+			be changed by the user in the dashboard.
 
 			Properties that are omitted or `null` keep their current value.
 
-			- `theme`: the theme of all pages that do not define their own theme. Note that those
-			  pages can only be displayed if the theme includes the templates they use.
 			- `sitename`: the name of the site
 			- `css`: the global custom CSS that is added to all pages. It replaces the whole global CSS.
 			  Use the `shared_read` tool first and include the rules that should be kept.
@@ -108,26 +106,15 @@ class SharedUpdate extends AbstractTool {
 	 */
 	public function getHandler(): callable {
 		return function (
-			?string $theme = null,
 			?string $sitename = null,
 			?string $css = null
 		) {
-			$ThemeCollection = new ThemeCollection();
-
-			// An empty or missing theme would break the whole site.
-			if ($theme !== null && !$ThemeCollection->getThemeByKey($theme)) {
-				$themes = join(', ', array_map(fn (string $t): string => "`$t`", array_keys($ThemeCollection->getThemes())));
-
-				throw new ToolCallException("Theme [$theme] not found. Available themes: $themes.");
-			}
-
 			$SharedTransformer = new SharedTransformer();
 			$Messenger = new Messenger();
 
 			// Saving replaces the whole draft, therefore the current data has to be included.
 			$data = $SharedTransformer->updateFromAgent(
 				(new DataStore())->getState(PublicationState::DRAFT) ?? array(),
-				$theme,
 				$sitename,
 				$css
 			);
