@@ -36,6 +36,7 @@
 namespace Automad;
 
 use Automad\Admin\Dashboard;
+use Automad\Ai\Mcp\Card;
 use Automad\Api\RequestHandler;
 use Automad\Api\Response;
 use Automad\Auth\Session\Session;
@@ -333,8 +334,8 @@ class Routes {
 	}
 
 	/**
-	 * Register the MCP resource route and its server card route
-	 * (including the `/.well-known/mcp.json` alias).
+	 * Register the MCP resource route, the AI catalog route and the server card route
+	 * (including its former `/.well-known/` URLs).
 	 *
 	 * @param Router $Router
 	 */
@@ -342,6 +343,18 @@ class Routes {
 		$Router->register(
 			AM_MCP_SERVER_URL,
 			array(McpController::class, 'handleRequest'),
+			AM_MCP_SERVER_ENABLED
+		);
+
+		$Router->register(
+			Card::JSON_PATH,
+			array(McpController::class, 'serverCard'),
+			AM_MCP_SERVER_ENABLED
+		);
+
+		$Router->register(
+			str_replace('.', '\.', Card::CATALOG_PATH),
+			array(McpController::class, 'catalog'),
 			AM_MCP_SERVER_ENABLED
 		);
 

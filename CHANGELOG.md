@@ -1,8 +1,24 @@
 # Changelog
 
-## [v2.0.0-beta.77](https://github.com/marcantondahmen/automad/commit/4f62da41fe858d045726b0de81977865390ba422)
+## [v2.0.0-beta.78](https://github.com/marcantondahmen/automad/commit/588abc45c7983faa43083a312f556a0db0fb08d2)
 
-Thu, 10 Dec 2026 21:43:28 +0100
+Thu, 10 Dec 2026 22:58:30 +0100
+
+### New Features
+
+- add last modified date to sitemap entries ([ae55723cb](https://github.com/marcantondahmen/automad/commit/ae55723cb00a738c29fa2c08f771a75067dc771f))
+- add noscript img tags for image blocks ([8d0382206](https://github.com/marcantondahmen/automad/commit/8d03822064b8cb176a60d7f5a15a94f8434937f6))
+- improve markdown content ([bb9c93a4c](https://github.com/marcantondahmen/automad/commit/bb9c93a4c303b580e217a2fc0ff390b9b9e132e5))
+- migrate mcp server card ([19561b183](https://github.com/marcantondahmen/automad/commit/19561b18343ab662cf7b3c9f6f8b8d1a956e0fbf))
+
+### Bugfixes
+
+- fix inline code in markdown output ([eb1a187ef](https://github.com/marcantondahmen/automad/commit/eb1a187ef99a753d5dcfc575eb8fbd4bafdcdc9b))
+- keep query strings when removing trailing slashes from urls ([3198c91c4](https://github.com/marcantondahmen/automad/commit/3198c91c47df619dcf90a99282782f2f7c408c04))
+
+## [v2.0.0-beta.77](https://github.com/marcantondahmen/automad/commit/9717617cdb80768e33e87192e9ef278306e04e14)
+
+Thu, 10 Dec 2026 21:52:30 +0100
 
 ### Bugfixes
 

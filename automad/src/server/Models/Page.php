@@ -672,7 +672,13 @@ class Page {
 		);
 
 		// The temporary error page has no URL, so pagelists would list unrelated pages.
-		if ($this->template != Page::TEMPLATE_NAME_404) {
+		if ($this->template == Page::TEMPLATE_NAME_404) {
+			$sections[] = 'This page could not be found. Go to the ' . Markdown::link('homepage', '/', $this) . '.';
+		} else {
+			if ($parents = $this->pagelistToMarkdown($Automad, 'breadcrumbs')) {
+				$sections[] = "## Parent pages:\n\n$parents";
+			}
+
 			if ($related = $this->pagelistToMarkdown($Automad, 'related')) {
 				$sections[] = "## Related pages:\n\n$related";
 			}
@@ -684,7 +690,7 @@ class Page {
 
 		if (AM_MCP_SERVER_ENABLED) {
 			$card = AM_SERVER . AM_BASE_INDEX . Card::JSON_PATH;
-			$sections[] = "Agents: this site provides an MCP server for structured access to its content. Server card: [$card]($card)";
+			$sections[] = "This site provides an MCP server for structured access to its content. Server card: [$card]($card)";
 		}
 
 		return join("\n\n---\n\n", array_filter($sections, 'strlen')) . "\n";
@@ -809,15 +815,15 @@ class Page {
 	 * @return string
 	 */
 	private function frontmatter(): string {
-		$description = Value::asString($this->data[Fields::META_DESCRIPTION] ?? '');
-
 		$data = array_filter(
 			array(
 				'title' => html_entity_decode(Str::stripTags($this->get(Fields::TITLE))),
 				// The temporary error page has no URL.
 				'url' => $this->origUrl ? AM_SERVER . AM_BASE_INDEX . $this->origUrl : '',
-				'description' => html_entity_decode(Str::stripTags($description)),
+				'description' => $this->metaDescription(),
 				'date' => $this->get(Fields::DATE),
+				// Don't use `$this->get()` here, since it falls back to the shared data.
+				'lastModified' => Value::asString($this->data[Fields::TIME_LAST_MODIFIED] ?? ''),
 				'tags' => array_map('html_entity_decode', $this->tags)
 			)
 		);
@@ -833,20 +839,36 @@ class Page {
 	}
 
 	/**
-	 * Render a list of related or child pages as markdown.
+	 * Get the meta description of the page as a single line of plain text.
+	 *
+	 * @return string
+	 */
+	private function metaDescription(): string {
+		$description = Value::asString($this->data[Fields::META_DESCRIPTION] ?? '');
+
+		return preg_replace('/\s+/', ' ', html_entity_decode(Str::stripTags($description))) ?? '';
+	}
+
+	/**
+	 * Render a list of parent, related or child pages as markdown.
 	 *
 	 * @param Automad $Automad
-	 * @param 'children'|'related' $type
+	 * @param 'breadcrumbs'|'children'|'related' $type
 	 * @return string
 	 */
 	private function pagelistToMarkdown(Automad $Automad, string $type): string {
 		$Pagelist = $Automad->Pagelist;
-		$Pagelist->config(array_merge($Pagelist->getDefaults(), array('type' => $type)));
+		$Pagelist->config(array_merge($Pagelist->getDefaults(), array('type' => $type, 'excludeCurrent' => true)));
 
 		return join(
 			"\n",
 			array_map(
-				fn (Page $Page): string => '- ' . Markdown::link(Str::stripTags($Page->get(Fields::TITLE)), $Page->url, $this),
+				function (Page $Page): string {
+					$link = Markdown::link(Str::stripTags($Page->get(Fields::TITLE)), $Page->url, $this);
+					$description = $Page->metaDescription();
+
+					return "- $link" . ($description ? ": $description" : '');
+				},
 				$Pagelist->getPages()
 			)
 		);

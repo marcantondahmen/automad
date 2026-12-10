@@ -37,12 +37,12 @@ am-img-loader {
 	background-repeat: no-repeat;
 	background-size: contain;
 
-	& img {
+	& > img {
 		opacity: 0;
 		transition: opacity 0.2s;
 	}
 
-	&.am-loaded img {
+	&.am-loaded > img {
 		opacity: 1;
 	}
 }

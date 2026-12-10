@@ -36,29 +36,67 @@
 namespace Automad\Ai\Mcp;
 
 use Automad\System\Asset;
+use Mcp\Schema\Enum\ProtocolVersion;
 
 defined('AUTOMAD') or die('Direct access not permitted!');
 
 /**
- * The MCP server card. Provides the card data as described in SEP-1649, its JSON representation
+ * The MCP server card. Provides the card data as described in SEP-2127 and the AI catalog that links to it
  * for MCP clients and a self-contained, human readable HTML representation for browsers.
  *
  * @author Marc Anton Dahmen
  * @copyright Copyright (c) 2026 by Marc Anton Dahmen - https://marcdahmen.de
  * @license See LICENSE.md for license information
  *
- * @see https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1649
+ * @see https://modelcontextprotocol.io/seps/2127-mcp-server-cards
+ * @see https://github.com/Agent-Card/ai-catalog
  */
 class Card {
+	/**
+	 * The path of the AI catalog.
+	 */
+	public const CATALOG_PATH = '/.well-known/ai-catalog.json';
+
+	/**
+	 * The media type of the AI catalog.
+	 */
+	public const CATALOG_TYPE = 'application/ai-catalog+json';
+
+	/**
+	 * The path of the JSON server card.
+	 */
+	public const JSON_PATH = AM_MCP_SERVER_URL . '/server-card';
+
+	/**
+	 * The media type of the JSON server card.
+	 */
+	public const JSON_TYPE = 'application/mcp-server-card+json';
+
 	/**
 	 * The system monospace font stack used on the HTML card.
 	 */
 	private const FONT_STACK = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
 
 	/**
-	 * The path of the JSON server card.
+	 * Build the AI catalog data that is used to find the server card.
+	 *
+	 * @return array
 	 */
-	public const JSON_PATH = '/.well-known/mcp/server-card.json';
+	public static function catalog(): array {
+		list($namespace, $name) = explode('/', Server::getId());
+		$host = join('.', array_reverse(explode('.', $namespace)));
+
+		return array(
+			'specVersion' => '0.9',
+			'entries' => array(
+				array(
+					'identifier' => "urn:air:$host:$name:mcp",
+					'type' => self::JSON_TYPE,
+					'url' => AM_SERVER . AM_BASE_INDEX . self::JSON_PATH
+				)
+			)
+		);
+	}
 
 	/**
 	 * Build the server card data.
@@ -67,26 +105,30 @@ class Card {
 	 */
 	public static function get(): array {
 		return array(
-			'$schema' => 'https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json',
-			'version' => '1.0',
-			'protocolVersion' => '2025-11-25',
-			'serverInfo' => array(
-				'name' => Server::getName(),
-				'title' => Server::getTitle(),
-				'version' => AM_VERSION
-			),
-			'transport' => array(
-				'type' => 'streamable-http',
-				'endpoint' => AM_BASE_INDEX . AM_MCP_SERVER_URL
-			),
-			'capabilities' => array(
-				'tools' => new \stdClass()
-			),
-			'authentication' => array(
-				'required' => false,
-				'schemes' => array('bearer')
-			),
-			'tools' => array('dynamic')
+			'$schema' => 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+			'name' => Server::getId(),
+			'version' => AM_VERSION,
+			'title' => Server::getTitle(),
+			'description' => 'Read, search and manage the content of this website.',
+			'websiteUrl' => AM_SERVER . AM_BASE_INDEX . '/',
+			'remotes' => array(
+				array(
+					'type' => 'streamable-http',
+					'url' => AM_SERVER . AM_BASE_INDEX . AM_MCP_SERVER_URL,
+					'headers' => array(
+						array(
+							'name' => 'Authorization',
+							'description' => 'An access token in the format "Bearer <token>". Public tools work without a token.',
+							'isRequired' => false,
+							'isSecret' => true
+						)
+					),
+					'supportedProtocolVersions' => array_column(
+						array(...ProtocolVersion::handshakeVersions(), ProtocolVersion::V2026_07_28),
+						'value'
+					)
+				)
+			)
 		);
 	}
 
@@ -98,20 +140,21 @@ class Card {
 	 */
 	public static function html(): string {
 		$card = self::get();
-		$title = self::escape($card['serverInfo']['title']);
-		$name = self::escape($card['serverInfo']['name']);
-		$version = self::escape($card['serverInfo']['version']);
-		$protocol = self::escape($card['protocolVersion']);
-		$transport = self::escape($card['transport']['type']);
-		$endpoint = self::escape(AM_SERVER . $card['transport']['endpoint']);
-		$schemes = self::escape(implode(', ', $card['authentication']['schemes']));
+		$remote = $card['remotes'][0];
+		$serverName = Server::getName();
+		$title = self::escape($card['title']);
+		$name = self::escape($card['name']);
+		$version = self::escape($card['version']);
+		$protocol = self::escape(join(', ', $remote['supportedProtocolVersions']));
+		$transport = self::escape($remote['type']);
+		$endpoint = self::escape($remote['url']);
 		$jsonUrl = self::escape(AM_SERVER . AM_BASE_INDEX . self::JSON_PATH);
 		$font = self::FONT_STACK;
 
 		$cliSnippet = self::escape(
 			'claude mcp add --transport http \ ' . "\n  " .
-				$card['serverInfo']['name'] . " \ \n  " .
-				AM_SERVER . $card['transport']['endpoint'] . " \ \n  " .
+				$serverName . " \ \n  " .
+				$remote['url'] . " \ \n  " .
 				'--header "Authorization: Bearer <token>"'
 		);
 
@@ -119,9 +162,9 @@ class Card {
 			str_replace('    ', '  ', strval(json_encode(
 				array(
 					'mcpServers' => array(
-						$card['serverInfo']['name'] => array(
+						$serverName => array(
 							'type' => 'http',
-							'url' => AM_SERVER . $card['transport']['endpoint'],
+							'url' => $remote['url'],
 							'headers' => array('Authorization' => 'Bearer <token>')
 						)
 					)
@@ -176,7 +219,7 @@ class Card {
 						<h2>Authentication</h2>
 						<p>
 							Public tools are available without authentication.
-							To get access to all tools, send an access token using the $schemes scheme
+							To get access to all tools, send an access token using the bearer scheme
 							in the <code>Authorization</code> header.
 							Access tokens can be created in the dashboard.
 						</p>
@@ -195,15 +238,6 @@ class Card {
 				</body>
 			</html>
 			HTML;
-	}
-
-	/**
-	 * Build the server card as JSON.
-	 *
-	 * @return string
-	 */
-	public static function json(): string {
-		return strval(json_encode(self::get(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 	}
 
 	/**

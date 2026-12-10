@@ -98,6 +98,7 @@ class Gallery extends AbstractBlock {
 		);
 
 		$imageSets = array();
+		$fallback = '';
 
 		// The $first image is used for the Str::findFirstImage() method.
 		$first = $files[0];
@@ -106,11 +107,18 @@ class Gallery extends AbstractBlock {
 		$height = $settings['layout'] != 'columns' ? $settings['rowHeightPx'] : 0.0;
 
 		foreach ($files as $file) {
+			$Large = new Img($file, $Automad, 3000, 3000, false);
 			$imageSets[] = array(
 				'thumb' => new ImgLoaderSet($file, $Automad, $width * $pixelDensity, $height * $pixelDensity, false),
-				'large' => new Img($file, $Automad, 3000, 3000, false),
+				'large' => $Large,
 				'caption' => trim(Str::markdown(FileUtils::caption(Resolve::filePath($Automad->Context->get()->path, $file))))
 			);
+
+			if ($Large->image) {
+				// The base URL is added again when URLs are resolved.
+				$src = Str::stripStart($Large->image, AM_BASE_URL);
+				$fallback .= '<img src="' . $src . '" alt="' . basename($file) . '" loading="lazy">';
+			}
 		}
 
 		$imageSets = array_filter($imageSets, fn ($imageSet) => !empty($imageSet['large']->image));
@@ -118,7 +126,7 @@ class Gallery extends AbstractBlock {
 		$json = rawurlencode(strval(json_encode(array('imageSets' => $imageSets, 'settings' => $settings), JSON_UNESCAPED_SLASHES)));
 		$attr = Attr::render($block['tunes']);
 
-		return "<am-gallery first=\"$first\" $attr data=\"$json\"></am-gallery>";
+		return "<am-gallery first=\"$first\" $attr data=\"$json\"><noscript>$fallback</noscript></am-gallery>";
 	}
 
 	/**

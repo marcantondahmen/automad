@@ -165,7 +165,9 @@ class Request {
 
 		// Remove trailing slash from URL to keep relative links consistent.
 		if (substr($request, -1) == '/' && $request != '/') {
-			header('Location: ' . self::trailingSlashRedirect($request), false, 301);
+			$query = empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING'];
+
+			header('Location: ' . self::trailingSlashRedirect($request) . $query, false, 301);
 			die;
 		}
 

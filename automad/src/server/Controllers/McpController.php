@@ -53,6 +53,15 @@ defined('AUTOMAD') or die('Direct access not permitted!');
  */
 class McpController {
 	/**
+	 * Serve the AI catalog used for finding the server card.
+	 *
+	 * @return string
+	 */
+	public static function catalog(): string {
+		return self::handleDiscoveryRequest(Card::catalog(), Card::CATALOG_TYPE);
+	}
+
+	/**
 	 * Handle a request to the MCP endpoint.
 	 *
 	 * @return string
@@ -97,6 +106,17 @@ class McpController {
 	 * @return string
 	 */
 	public static function serverCard(): string {
+		return self::handleDiscoveryRequest(Card::get(), Card::JSON_TYPE);
+	}
+
+	/**
+	 * Serve a public JSON document.
+	 *
+	 * @param array $data
+	 * @param string $type
+	 * @return string
+	 */
+	private static function handleDiscoveryRequest(array $data, string $type): string {
 		$method = $_SERVER['REQUEST_METHOD'] ?? '';
 
 		if (!in_array($method, array('GET', 'HEAD', 'OPTIONS'), true)) {
@@ -107,6 +127,7 @@ class McpController {
 
 		header('Access-Control-Allow-Origin: *');
 		header('Access-Control-Allow-Methods: GET, OPTIONS');
+		header('Access-Control-Allow-Headers: Content-Type');
 
 		if ($method === 'OPTIONS') {
 			http_response_code(204);
@@ -114,10 +135,14 @@ class McpController {
 			return '';
 		}
 
-		header('Content-Type: application/json');
+		// The response can be stored in public caches and therefore must not include a session cookie.
+		header_remove('Set-Cookie');
+		header_remove('Pragma');
+		header_remove('Expires');
+		header("Content-Type: $type");
 		header('Cache-Control: public, max-age=3600');
 
-		return Card::json();
+		return strval(json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 	}
 
 	/**

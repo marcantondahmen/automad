@@ -61,7 +61,7 @@ class Markdown {
 	}
 
 	/**
-	 * Convert inline HTML into markdown. Links, bold and italic text are converted,
+	 * Convert inline HTML into markdown. Links, bold, italic and code text are converted,
 	 * all other tags are stripped.
 	 *
 	 * @param string $html
@@ -71,6 +71,7 @@ class Markdown {
 	public static function inline(string $html, Page $Page): string {
 		$md = preg_replace('#</?(b|strong)\b[^>]*>#i', '**', $html) ?? '';
 		$md = preg_replace('#</?(i|em)\b[^>]*>#i', '_', $md) ?? '';
+		$md = preg_replace('#</?code\b[^>]*>#i', '`', $md) ?? '';
 		$md = preg_replace('#<br\s*/?>#i', "\n", $md) ?? '';
 
 		$md = preg_replace_callback(

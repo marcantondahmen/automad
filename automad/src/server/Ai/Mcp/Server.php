@@ -65,6 +65,11 @@ defined('AUTOMAD') or die('Direct access not permitted!');
  */
 class Server {
 	/**
+	 * The instructions that tell agents how to use the server.
+	 */
+	private const INSTRUCTIONS = 'Use `page_tree` or `page_search` to find pages and `page_read` with the `markdown` format to read them.';
+
+	/**
 	 * The session lifetime in seconds for authenticated clients.
 	 */
 	private const SESSION_TTL_AUTHENTICATED = 3600;
@@ -91,7 +96,8 @@ class Server {
 		$Registry = new Registry();
 
 		$Builder = SdkServer::builder()
-			->setServerInfo(Server::getName(), AM_VERSION, title: Server::getTitle())
+			->setServerInfo(Server::getId(), AM_VERSION, title: Server::getTitle())
+			->setInstructions(self::INSTRUCTIONS)
 			->setSession(self::createSessionStore($isAuthenticated))
 			->setModernVersions(array(ProtocolVersion::V2026_07_28))
 			->setRegistry($Registry)
@@ -118,7 +124,18 @@ class Server {
 	}
 
 	/**
-	 * Build the server name.
+	 * Build the unique server ID in reverse DNS format, e.g. `com.example/automad`.
+	 *
+	 * @return string
+	 */
+	public static function getId(): string {
+		$host = strval(parse_url(AM_SERVER, PHP_URL_HOST));
+
+		return join('.', array_reverse(explode('.', $host))) . '/' . Str::sanitize('automad' . AM_BASE_URL, true);
+	}
+
+	/**
+	 * Build the server name that is used as key in client configurations.
 	 *
 	 * @return string
 	 */
