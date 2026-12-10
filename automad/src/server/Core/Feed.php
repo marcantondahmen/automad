@@ -89,11 +89,11 @@ class Feed {
 			xmlns:content="http://purl.org/rss/1.0/modules/content/"
 			>
 				<channel>
-					<title>{$fn($this->Automad->Shared->get(Fields::SITENAME))}</title>
+					<title>{$fn($this->escape($this->Automad->Shared->get(Fields::SITENAME)))}</title>
 					<link>{$fn(AM_SERVER)}</link>
 					<atom:link href="{$fn(AM_SERVER . AM_BASE_INDEX . AM_FEED_URL)}" rel="self" type="application/rss+xml" />
 					<description>
-						{$fn(Str::stripTags(Str::findFirstParagraph($this->getPageContent($this->Automad->getPage('/')))))}
+						{$fn($this->escape(Str::findFirstParagraph($this->getPageContent($this->Automad->getPage('/')))))}
 					</description>
 					<generator>https://automad.org</generator>
 					<lastBuildDate>{$fn(date(DATE_RSS, Cache::readSiteMTime()))}</lastBuildDate>
@@ -101,6 +101,16 @@ class Feed {
 				</channel>
 			</rss>
 			XML;
+	}
+
+	/**
+	 * Convert HTML into plain text that can be safely used inside of XML elements.
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	private function escape(string $html): string {
+		return htmlspecialchars(html_entity_decode(Str::stripTags($html)), ENT_XML1);
 	}
 
 	/**
@@ -124,18 +134,18 @@ class Feed {
 
 		foreach ($pages as $Page) {
 			$this->Automad->Context->set($Page);
-			$link = AM_SERVER . AM_BASE_INDEX . $Page->url;
+			$link = $this->escape(AM_SERVER . AM_BASE_INDEX . $Page->url);
 			$content = $this->getPageContent($Page);
 			$output .= "\n";
 
 			$output .= <<< XML
 					<item>
-						<title>{$fn($Page->get(Fields::TITLE))}</title>
+						<title>{$fn($this->escape($Page->get(Fields::TITLE)))}</title>
 						<link>$link</link>
 						<guid isPermaLink="true">$link</guid>
 						<pubDate>{$fn(Str::dateFormat($Page->get(Fields::TIME_LAST_MODIFIED), DATE_RSS))}</pubDate>
 						<description>
-							{$fn(Str::stripTags(Str::findFirstParagraph($content)))}
+							{$fn($this->escape(Str::findFirstParagraph($content)))}
 						</description>
 						<content:encoded><![CDATA[{$fn($content)}]]></content:encoded>
 					</item>
