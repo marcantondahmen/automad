@@ -361,7 +361,9 @@ class Routes {
 		$Router->register(
 			'/',
 			function () {
-				header(('Location: ' . AM_BASE_URL . '/' . I18n::get()->getLanguage()));
+				$query = empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING'];
+
+				header('Location: ' . AM_BASE_URL . '/' . I18n::get()->getLanguage() . $query);
 				exit();
 			},
 			AM_I18N_ENABLED
