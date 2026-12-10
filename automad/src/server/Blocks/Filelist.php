@@ -37,6 +37,7 @@ namespace Automad\Blocks;
 
 use Automad\Blocks\Schema\AgentFieldSchema;
 use Automad\Blocks\Utils\Attr;
+use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
 use Automad\Models\ComponentCollection;
 
@@ -75,14 +76,7 @@ class Filelist extends AbstractBlock {
 	 * @return string the rendered HTML
 	 */
 	public static function render(array $block, Automad $Automad): string {
-		$Filelist = $Automad->Filelist;
-
-		$Filelist->config(
-			array(
-				'glob' => $block['data']['glob'] ?? '*.*',
-				'sort' => $block['data']['sortOrder'] ?? 'asc'
-			)
-		);
+		self::configureFilelist($block['data'], $Automad);
 
 		$file = AM_DIR_PACKAGES . ($block['data']['file'] ?? '');
 
@@ -130,6 +124,27 @@ class Filelist extends AbstractBlock {
 		bool $replaceInPublishedComponent
 	): array {
 		return $block;
+	}
+
+	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		self::configureFilelist($block['data'], $Automad);
+
+		$Page = $Automad->Context->get();
+
+		return join(
+			"\n",
+			array_map(
+				fn (string $file): string => '- ' . Markdown::link(basename($file), $file, $Page),
+				$Automad->Filelist->getFiles()
+			)
+		);
 	}
 
 	/**
@@ -185,5 +200,20 @@ class Filelist extends AbstractBlock {
 	 */
 	protected static function isStretchable(): bool {
 		return true;
+	}
+
+	/**
+	 * Configure the shared filelist instance according to the block data.
+	 *
+	 * @param array $data
+	 * @param Automad $Automad
+	 */
+	private static function configureFilelist(array $data, Automad $Automad): void {
+		$Automad->Filelist->config(
+			array(
+				'glob' => $data['glob'] ?? '*.*',
+				'sort' => $data['sortOrder'] ?? 'asc'
+			)
+		);
 	}
 }

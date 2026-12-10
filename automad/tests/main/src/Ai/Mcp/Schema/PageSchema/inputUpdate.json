@@ -101,6 +101,17 @@
 			],
 			"description": "Optional tags assigned to the page. Skip it in order to keep the current tags or use an empty array in order to remove all tags."
 		},
+		"css": {
+			"anyOf": [
+				{
+					"type": "string"
+				},
+				{
+					"type": "null"
+				}
+			],
+			"description": "Custom CSS that is only added to this page. The CSS must be human-readable, with one declaration per line and an indentation of 2 spaces, and never be minified. It replaces the current CSS of the page. Skip it in order to keep the current CSS or use an empty string in order to remove it."
+		},
 		"content": {
 			"anyOf": [
 				{
@@ -237,6 +248,21 @@
 					"enum": ["1/4", "1/3", "1/2", "2/3", "3/4", "1/1"],
 					"type": "string"
 				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"data": {
 					"type": "object",
 					"properties": {
@@ -279,6 +305,21 @@
 					"enum": ["1/4", "1/3", "1/2", "2/3", "3/4", "1/1"],
 					"type": "string"
 				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"data": {
 					"type": "object",
 					"properties": {
@@ -312,6 +353,21 @@
 					"description": "The block width as a fraction in the form of 1/2. \nThis property is only used when the block is located inside a layoutSection block.\nSkip this in order to use the default theme defined width.",
 					"enum": ["1/4", "1/3", "1/2", "2/3", "3/4", "1/1"],
 					"type": "string"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"data": {
 					"type": "object",
@@ -391,6 +447,21 @@
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
 				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"data": {
 					"type": "object",
 					"properties": {
@@ -440,6 +511,21 @@
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
 				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"data": {
 					"type": "object",
 					"properties": {
@@ -473,6 +559,21 @@
 				"stretched": {
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				}
 			},
 			"required": ["type"],
@@ -496,6 +597,21 @@
 				"stretched": {
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"data": {
 					"type": "object",
@@ -534,6 +650,21 @@
 				"stretched": {
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"data": {
 					"type": "object",
@@ -577,6 +708,21 @@
 				"stretched": {
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"data": {
 					"type": "object",
@@ -624,6 +770,21 @@
 					"enum": ["1/4", "1/3", "1/2", "2/3", "3/4", "1/1"],
 					"type": "string"
 				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"data": {
 					"type": "object",
 					"properties": {
@@ -663,6 +824,21 @@
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
 				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"data": {
 					"type": "object",
 					"properties": {
@@ -700,6 +876,21 @@
 				"stretched": {
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"data": {
 					"type": "object",
@@ -746,6 +937,21 @@
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
 				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"data": {
 					"type": "object",
 					"properties": {
@@ -778,6 +984,21 @@
 					"description": "The block width as a fraction in the form of 1/2. \nThis property is only used when the block is located inside a layoutSection block.\nSkip this in order to use the default theme defined width.",
 					"enum": ["1/4", "1/3", "1/2", "2/3", "3/4", "1/1"],
 					"type": "string"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"data": {
 					"type": "object",
@@ -812,6 +1033,21 @@
 					"description": "The block width as a fraction in the form of 1/2. \nThis property is only used when the block is located inside a layoutSection block.\nSkip this in order to use the default theme defined width.",
 					"enum": ["1/4", "1/3", "1/2", "2/3", "3/4", "1/1"],
 					"type": "string"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"data": {
 					"type": "object",
@@ -854,6 +1090,21 @@
 				"stretched": {
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"data": {
 					"type": "object",
@@ -908,6 +1159,21 @@
 					"enum": ["1/4", "1/3", "1/2", "2/3", "3/4", "1/1"],
 					"type": "string"
 				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"data": {
 					"type": "object",
 					"properties": {
@@ -941,6 +1207,21 @@
 					"description": "The block width as a fraction in the form of 1/2. \nThis property is only used when the block is located inside a layoutSection block.\nSkip this in order to use the default theme defined width.",
 					"enum": ["1/4", "1/3", "1/2", "2/3", "3/4", "1/1"],
 					"type": "string"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"data": {
 					"type": "object",
@@ -980,6 +1261,21 @@
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
 				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"data": {
 					"type": "object",
 					"properties": {
@@ -1004,11 +1300,6 @@
 				},
 				"type": {
 					"const": "snippet"
-				},
-				"width": {
-					"description": "The block width as a fraction in the form of 1/2. \nThis property is only used when the block is located inside a layoutSection block.\nSkip this in order to use the default theme defined width.",
-					"enum": ["1/4", "1/3", "1/2", "2/3", "3/4", "1/1"],
-					"type": "string"
 				},
 				"data": {
 					"type": "object",
@@ -1046,6 +1337,21 @@
 				"stretched": {
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"data": {
 					"type": "object",
@@ -1087,6 +1393,21 @@
 					"enum": ["1/4", "1/3", "1/2", "2/3", "3/4", "1/1"],
 					"type": "string"
 				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"data": {
 					"type": "object",
 					"properties": {
@@ -1121,6 +1442,21 @@
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
 				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
+				},
 				"data": {
 					"type": "object",
 					"properties": {
@@ -1154,6 +1490,21 @@
 				"stretched": {
 					"description": "If true the section will be stretched to the full width.",
 					"type": "boolean"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "HTML attributes of the block. Omitted ones keep their value, an empty string removes them.",
+					"properties": {
+						"class": {
+							"description": "Space-separated CSS classes.",
+							"type": "string"
+						},
+						"id": {
+							"description": "The unique HTML id. Not related to the block ID.",
+							"type": "string"
+						}
+					},
+					"additionalProperties": false
 				},
 				"data": {
 					"type": "object",

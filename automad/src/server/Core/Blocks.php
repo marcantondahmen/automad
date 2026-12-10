@@ -221,15 +221,33 @@ class Blocks {
 	 * Return an array of blocks that are optimized for agents.
 	 *
 	 * @param BlockData[] $blocks
-	 * @param ComponentCollection $ComponentCollection
+	 * @param Automad $Automad
 	 * @return array
 	 */
-	public static function toAgent(array $blocks, ComponentCollection $ComponentCollection): array {
+	public static function toAgent(array $blocks, Automad $Automad): array {
 		if (empty($blocks)) {
 			return array();
 		}
 
-		return self::convert($blocks, $ComponentCollection, 'toAgent');
+		return self::convert($blocks, $Automad, 'toAgent');
+	}
+
+	/**
+	 * Return the markdown representation of an array of blocks. Blocks are separated by
+	 * an empty line, blocks without any output are skipped.
+	 *
+	 * @param BlockData[] $blocks
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $blocks, Automad $Automad): string {
+		if (empty($blocks)) {
+			return '';
+		}
+
+		$content = array_map(fn (mixed $md): string => trim(strval($md)), self::convert($blocks, $Automad, 'toMarkdown'));
+
+		return join("\n\n", array_filter($content, 'strlen'));
 	}
 
 	/**
@@ -253,15 +271,15 @@ class Blocks {
 	 * Return the converted representation of an array of blocks.
 	 *
 	 * @param BlockData[] $blocks
-	 * @param ComponentCollection $ComponentCollection
+	 * @param Automad|ComponentCollection $context
 	 * @param string $method
 	 * @return array
 	 */
-	private static function convert(array $blocks, ComponentCollection $ComponentCollection, string $method): array {
-		$fn = function (array $block) use ($ComponentCollection, $method): mixed {
+	private static function convert(array $blocks, Automad|ComponentCollection $context, string $method): array {
+		$fn = function (array $block) use ($context, $method): mixed {
 			return call_user_func_array(
 				'\\Automad\\Blocks\\' . ucfirst($block['type']) . '::' . $method,
-				array($block, $ComponentCollection)
+				array($block, $context)
 			);
 		};
 

@@ -38,6 +38,7 @@ namespace Automad\Blocks;
 use Automad\Blocks\Schema\AgentFieldSchema;
 use Automad\Blocks\Utils\Attr;
 use Automad\Blocks\Utils\ImgLoaderSet;
+use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
 use Automad\Engine\Document\Minify;
 use Automad\Models\ComponentCollection;
@@ -192,6 +193,30 @@ class Image extends AbstractBlock {
 		);
 
 		return $block;
+	}
+
+	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		$Page = $Automad->Context->get();
+		$data = $block['data'];
+
+		if (empty($data['url'])) {
+			return '';
+		}
+
+		$image = Markdown::image(strval($data['alt'] ?? ''), strval($data['url']), $Page);
+
+		if (!empty($data['link'])) {
+			$image = Markdown::link($image, strval($data['link']), $Page);
+		}
+
+		return trim("$image\n" . Markdown::inline(strval($data['caption'] ?? ''), $Page));
 	}
 
 	/**

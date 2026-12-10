@@ -137,6 +137,7 @@ class MetaProcessor {
 
 		$meta = '<meta name="Generator" content="Automad ' . App::VERSION . '">';
 		$meta .= '<link rel="canonical" href="' . $base . AM_REQUEST . '">';
+		$meta .= '<link rel="alternate" type="text/markdown" href="' . $base . AM_REQUEST . '?format=md">';
 
 		if (!preg_match('/\<meta[^>]+charset=/', $html)) {
 			$meta .= '<meta charset="utf-8">';

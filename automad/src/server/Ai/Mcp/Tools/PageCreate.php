@@ -126,6 +126,11 @@ class PageCreate extends AbstractTool {
 			values in the blocks. Remote image URLs can also be linked directly, but those images are not
 			imported into the page.
 
+			Blocks can be styled with custom CSS classes. Set the `attributes.class` property of a block and define
+			the rules for that class in the `css` property, which is only added to this page. Use the global `css` of
+			the `shared_update` tool instead for rules that are used on multiple pages. The `attributes.id` property
+			is the HTML id of a block, for example for anchor links. It is not related to the `id` of the block itself.
+
 			New pages are saved as drafts. Use the `page_publish` tool in order to make a page
 			publicly visible. This step allows the user to review a new page before going live.
 			Ask the user for confirmation before publishing a new page.
@@ -150,7 +155,8 @@ class PageCreate extends AbstractTool {
 			bool $private = false,
 			bool $hidden = false,
 			array $tags = array(),
-			array $content = array()
+			array $content = array(),
+			string $css = ''
 		) {
 			$parent = (new PageIdTransformer())->fromInput($parent);
 			$Automad = Automad::fromCache();
@@ -178,6 +184,7 @@ class PageCreate extends AbstractTool {
 
 			$data[Fields::HIDDEN] = $hidden;
 			$data[Fields::TAGS] = join(', ', $tags);
+			$data[Fields::CUSTOM_CSS] = $css;
 
 			$Page = Page::add($Parent, $title, "$theme/$template", $private, $data);
 
@@ -201,21 +208,21 @@ class PageCreate extends AbstractTool {
 	}
 
 	/**
-	 * The tool's output schema.
-	 *
-	 * @return array|null
-	 */
-	public function getOutputSchema(): array|null {
-		return PageSchema::outputCreate();
-	}
-
-	/**
 	 * The tool's name, as used by MCP clients to call it.
 	 *
 	 * @return string
 	 */
 	public function getName(): string {
 		return 'page_create';
+	}
+
+	/**
+	 * The tool's output schema.
+	 *
+	 * @return array|null
+	 */
+	public function getOutputSchema(): array|null {
+		return PageSchema::outputCreate();
 	}
 
 	/**

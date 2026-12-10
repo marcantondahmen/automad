@@ -120,6 +120,19 @@ class ButtonsTest extends TestCase {
 		);
 	}
 
+	public static function dataForTestToMarkdownIsSame() {
+		return array(
+			array(
+				'{"id": "1", "type": "buttons", "data": {"primaryText": "Blog", "primaryLink": "/blog", "secondaryText": "GitHub", "secondaryLink": "https://github.com"}, "tunes": []}',
+				"[Blog](http://localhost/index.php/blog?format=md)\n[GitHub](https://github.com)"
+			),
+			array(
+				'{"id": "2", "type": "buttons", "data": {"primaryText": "Blog", "primaryLink": "/blog", "secondaryText": "", "secondaryLink": ""}, "tunes": []}',
+				"[Blog](http://localhost/index.php/blog?format=md)"
+			)
+		);
+	}
+
 	#[DataProvider('dataForTestSearchAndReplaceIsSame')]
 	public function testSearchAndReplaceIsSame(
 		string $search,
@@ -149,5 +162,10 @@ class ButtonsTest extends TestCase {
 		string $expectedAgentJson
 	) {
 		Block::testToAgent($this, 'Buttons', $blockJson, $expectedAgentJson);
+	}
+
+	#[DataProvider('dataForTestToMarkdownIsSame')]
+	public function testToMarkdownIsSame(string $blockJson, string $expectedMarkdown) {
+		Block::testToMarkdown($this, 'Buttons', $blockJson, $expectedMarkdown);
 	}
 }

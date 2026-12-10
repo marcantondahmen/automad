@@ -32,7 +32,7 @@
  * See LICENSE.md for license information.
  */
 
-import { create, CSS, debounce, html, query } from '@/admin/core';
+import { create, CSS, debounce, html } from '@/admin/core';
 import { CodeEditor } from '@/admin/core/code';
 import { BaseBlock } from './BaseBlock';
 
@@ -41,6 +41,11 @@ interface TeXBlockData {
 }
 
 export class TeXBlock extends BaseBlock<TeXBlockData> {
+	/**
+	 * The code editor.
+	 */
+	private editor: CodeEditor;
+
 	/**
 	 * Allow to press Enter inside the Quote
 	 *
@@ -152,16 +157,9 @@ export class TeXBlock extends BaseBlock<TeXBlockData> {
 		}, 500);
 
 		if (!this.readOnly) {
-			const editor = create(
-				'div',
-				[CSS.codeflask],
-				{},
-				container
-			) as HTMLDivElement;
-
-			new CodeEditor({
-				element: editor,
-				code: this.data.code,
+			this.editor = new CodeEditor({
+				parent: container,
+				value: this.data.code,
 				language: 'latex',
 				onChange: (code) => {
 					this.data.code = code;
@@ -169,15 +167,24 @@ export class TeXBlock extends BaseBlock<TeXBlockData> {
 					renderPreview();
 				},
 				placeholder,
-				readonly: this.readOnly,
+				label: 'TeX',
 			});
 
-			this.api.listeners.on(
-				query('textarea', editor),
+			this.listen(
+				container,
 				'keydown',
-				(event: Event) => {
+				(event: KeyboardEvent) => {
+					// Let undo and redo reach Automad's undo handler.
+					if (
+						(event.metaKey || event.ctrlKey) &&
+						/^[yz]$/i.test(event.key)
+					) {
+						return;
+					}
+
 					event.stopImmediatePropagation();
-				}
+				},
+				'textarea'
 			);
 		}
 
@@ -191,5 +198,13 @@ export class TeXBlock extends BaseBlock<TeXBlockData> {
 	 */
 	getData() {
 		return this.data;
+	}
+
+	/**
+	 * Destroy the editor and remove listeners.
+	 */
+	destroy(): void {
+		this.editor?.destroy();
+		super.destroy();
 	}
 }

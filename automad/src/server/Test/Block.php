@@ -133,8 +133,33 @@ class Block {
 			$expectedAgent,
 			$class::toAgent(
 				$block,
-				$Automad->ComponentCollection
+				$Automad
 			)
 		);
+	}
+
+	/**
+	 * A test wrapper for markdown conversion testing.
+	 *
+	 * @psalm-suppress InvalidStringClass
+	 *
+	 * @param mixed $Test
+	 * @param string $blockClass
+	 * @param string $blockJson
+	 * @param string $expectedMarkdown
+	 */
+	public static function testToMarkdown(
+		mixed $Test,
+		string $blockClass,
+		string $blockJson,
+		string $expectedMarkdown
+	): void {
+		$Mock = new Mock();
+		$Automad = $Mock->createAutomad();
+		$block = json_decode($blockJson, true);
+		$class = "\\Automad\\Blocks\\$blockClass";
+
+		/** @disregard */
+		$Test->assertSame($expectedMarkdown, $class::toMarkdown($block, $Automad));
 	}
 }

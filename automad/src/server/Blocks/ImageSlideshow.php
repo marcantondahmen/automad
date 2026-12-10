@@ -38,6 +38,7 @@ namespace Automad\Blocks;
 use Automad\Blocks\Schema\AgentFieldSchema;
 use Automad\Blocks\Utils\Attr;
 use Automad\Blocks\Utils\ImgLoaderSet;
+use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
 use Automad\Core\Resolve;
 use Automad\Core\Str;
@@ -143,6 +144,23 @@ class ImageSlideshow extends AbstractBlock {
 		$block['data']['files'] = array_map(fn (string $file) => Replacement::replace($file, $searchRegex, $replace), $block['data']['files']);
 
 		return $block;
+	}
+
+	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		$Page = $Automad->Context->get();
+		$files = $block['data']['files'] ?? array();
+
+		return join(
+			"\n",
+			array_map(fn (mixed $file): string => '- ' . Markdown::image(basename(strval($file)), strval($file), $Page), $files)
+		);
 	}
 
 	/**

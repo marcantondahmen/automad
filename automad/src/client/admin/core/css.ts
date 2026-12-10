@@ -84,8 +84,10 @@ export const enum CSS {
 
 	checkbox = 'am-f-checkbox',
 
-	codeflask = 'am-f-codeflask',
-	codeflaskPlaceholder = 'am-f-codeflask__placeholder',
+	codeEditor = 'am-f-code-editor',
+	codeEditorStack = 'am-f-code-editor__stack',
+	codeEditorHighlight = 'am-f-code-editor__highlight',
+	codeEditorInput = 'am-f-code-editor__input',
 
 	componentEditor = 'am-c-component-editor',
 	componentEditorGhost = 'am-c-component-editor--ghost',

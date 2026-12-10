@@ -95,20 +95,29 @@ class PageTransformer {
 	 * Transform a page object into an agent optimized representation.
 	 *
 	 * @param Page $Page
-	 * @param bool $blocksToString
+	 * @param bool $blocksToMarkdown
 	 * @return array
 	 */
-	public function toAgent(Page $Page, bool $blocksToString = false): array {
+	public function toAgent(Page $Page, bool $blocksToMarkdown = false): array {
+		// Links, page lists and file lists inside of markdown content are resolved by using the context,
+		// which is not the given page in an MCP request.
+		if ($blocksToMarkdown) {
+			$this->Automad->Context->set($Page);
+		}
+
 		// Inject an alias for the origUrl called `id` that can be easily referred to.
 		$data = array(
 			...$this->baseData($Page),
 			'date' => $Page->get(Fields::DATE),
+			// Don't use `$Page->get()` here, since it falls back to the shared CSS.
+			'css' => Value::asString($Page->data[Fields::CUSTOM_CSS] ?? ''),
 			'content' => array(),
 			'meta' => array()
 		);
 
-		$transform = $blocksToString ? 'toString' : 'toAgent';
+		$transform = $blocksToMarkdown ? 'toMarkdown' : 'toAgent';
 		$excludeFromMeta = array(
+			Fields::CUSTOM_CSS,
 			Fields::HIDDEN,
 			Fields::PRIVATE,
 			Fields::URL,
@@ -121,7 +130,7 @@ class PageTransformer {
 			if (str_starts_with($key, '+')) {
 				$data['content'][$key] = Blocks::$transform(
 					$value['blocks'] ?? array(),
-					$this->Automad->ComponentCollection
+					$this->Automad
 				);
 			} else {
 				if ((
@@ -153,6 +162,7 @@ class PageTransformer {
 	 * @param bool|null $hidden
 	 * @param array|null $tags
 	 * @param array|null $content
+	 * @param string|null $css
 	 * @return array
 	 */
 	public function updateFromAgent(
@@ -164,7 +174,8 @@ class PageTransformer {
 		?bool $private = null,
 		?bool $hidden = null,
 		?array $tags = null,
-		?array $content = null
+		?array $content = null,
+		?string $css = null
 	): array {
 		$data = array_filter(
 			$Page->data,
@@ -203,6 +214,10 @@ class PageTransformer {
 
 		if ($tags !== null) {
 			$data[Fields::TAGS] = join(', ', $tags);
+		}
+
+		if ($css !== null) {
+			$data[Fields::CUSTOM_CSS] = $css;
 		}
 
 		$data = array_filter($data, fn ($value) => !empty($value));

@@ -81,6 +81,15 @@ class CodeTest extends TestCase {
 		);
 	}
 
+	public static function dataForTestToMarkdownIsSame() {
+		return array(
+			array(
+				'{"id": "1", "type": "code", "data": {"code": "echo 1;\n", "language": "php", "lineNumbers": true}, "tunes": []}',
+				"```php\necho 1;\n```"
+			)
+		);
+	}
+
 	#[DataProvider('dataForTestSearchAndReplaceIsSame')]
 	public function testSearchAndReplaceIsSame(
 		string $search,
@@ -110,5 +119,10 @@ class CodeTest extends TestCase {
 		string $expectedAgentJson
 	) {
 		Block::testToAgent($this, 'Code', $blockJson, $expectedAgentJson);
+	}
+
+	#[DataProvider('dataForTestToMarkdownIsSame')]
+	public function testToMarkdownIsSame(string $blockJson, string $expectedMarkdown) {
+		Block::testToMarkdown($this, 'Code', $blockJson, $expectedMarkdown);
 	}
 }

@@ -33,7 +33,7 @@ class PageTransformerTest extends TestCase {
 			),
 			array(
 				'page',
-				'agentText',
+				'agentMarkdown',
 				true
 			),
 		);
@@ -75,7 +75,7 @@ class PageTransformerTest extends TestCase {
 			);
 
 			$error = $this->validate(
-				array('id' => '/test', 'content' => array('+main' => Blocks::toAgent(array($stored), $Automad->ComponentCollection)))
+				array('id' => '/test', 'content' => array('+main' => Blocks::toAgent(array($stored), $Automad)))
 			);
 
 			if ($error !== null) {
@@ -85,6 +85,40 @@ class PageTransformerTest extends TestCase {
 
 		/** @disregard */
 		$this->assertSame(array(), $invalid, 'Block types with output that is not valid input for the update schema.');
+	}
+
+	public function testCss() {
+		$Automad = (new Mock())->createAutomad();
+		$PageTransformer = new PageTransformer($Automad);
+		$Page = $this->createPageWithMetaData();
+		$Page->data[Fields::PUBLICATION_STATE] = 'published';
+
+		// The CSS of the shared data must not become part of the page.
+		/** @disregard */
+		$this->assertNotEmpty($Automad->Shared->get(Fields::CUSTOM_CSS));
+		/** @disregard */
+		$this->assertSame('', $PageTransformer->toAgent($Page)['css']);
+		/** @disregard */
+		$this->assertArrayNotHasKey(Fields::CUSTOM_CSS, $PageTransformer->updateFromAgent($Page));
+
+		$Page->data[Fields::CUSTOM_CSS] = '.hero { color: red; }';
+		$agent = $PageTransformer->toAgent($Page);
+
+		/** @disregard */
+		$this->assertSame('.hero { color: red; }', $agent['css']);
+		/** @disregard */
+		$this->assertArrayNotHasKey(Fields::CUSTOM_CSS, $agent['meta']);
+		/** @disregard */
+		$this->assertValidUpdateInput($agent, 'page with attributes and css');
+		/** @disregard */
+		$this->assertArrayHasKey('attributes', $agent['content']['+main'][2]);
+
+		/** @disregard */
+		$this->assertSame('.hero { color: red; }', $PageTransformer->updateFromAgent($Page)[Fields::CUSTOM_CSS]);
+		/** @disregard */
+		$this->assertSame('.new {}', $PageTransformer->updateFromAgent($Page, css: '.new {}')[Fields::CUSTOM_CSS]);
+		/** @disregard */
+		$this->assertArrayNotHasKey(Fields::CUSTOM_CSS, $PageTransformer->updateFromAgent($Page, css: ''));
 	}
 
 	public function testPageIsValidUpdateInput() {
@@ -113,7 +147,7 @@ class PageTransformerTest extends TestCase {
 	}
 
 	#[DataProvider('dataForTestToAgentEquals')]
-	public function testToAgentEquals(string $filePage, string $fileAgent, bool $toString) {
+	public function testToAgentEquals(string $filePage, string $fileAgent, bool $toMarkdown) {
 		$dir = __DIR__ . '/PageTransformer/toAgent';
 		$Automad = (new Mock())->createAutomad();
 		$data = FileSystem::readJson($dir . "/$filePage.json", true);
@@ -122,7 +156,7 @@ class PageTransformerTest extends TestCase {
 
 		/** @disregard */
 		$this->assertEquals(
-			json_encode($PageTransformer->toAgent($Page, $toString), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+			json_encode($PageTransformer->toAgent($Page, $toMarkdown), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
 			json_encode(FileSystem::readJson($dir . "/$fileAgent.json", true), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
 		);
 	}

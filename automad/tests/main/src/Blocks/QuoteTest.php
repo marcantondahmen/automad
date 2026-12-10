@@ -69,6 +69,19 @@ class QuoteTest extends TestCase {
 		);
 	}
 
+	public static function dataForTestToMarkdownIsSame() {
+		return array(
+			array(
+				'{"id": "1", "type": "quote", "data": {"text": "First line<br>Second line", "caption": "Author"}, "tunes": []}',
+				"> First line\n> Second line\n>\n> - Author"
+			),
+			array(
+				'{"id": "2", "type": "quote", "data": {"text": "Quote", "caption": ""}, "tunes": []}',
+				'> Quote'
+			)
+		);
+	}
+
 	#[DataProvider('dataForTestSearchAndReplaceIsSame')]
 	public function testSearchAndReplaceIsSame(
 		string $search,
@@ -98,5 +111,10 @@ class QuoteTest extends TestCase {
 		string $expectedAgentJson
 	) {
 		Block::testToAgent($this, 'Quote', $blockJson, $expectedAgentJson);
+	}
+
+	#[DataProvider('dataForTestToMarkdownIsSame')]
+	public function testToMarkdownIsSame(string $blockJson, string $expectedMarkdown) {
+		Block::testToMarkdown($this, 'Quote', $blockJson, $expectedMarkdown);
 	}
 }

@@ -97,6 +97,15 @@ class ParagraphTest extends TestCase {
 		);
 	}
 
+	public static function dataForTestToMarkdownIsSame() {
+		return array(
+			array(
+				'{"id": "1", "type": "paragraph", "data": {"large": true, "text": "Read the <a href=\"/blog\">blog</a>, <i>now</i>"}, "tunes": []}',
+				'Read the [blog](http://localhost/index.php/blog?format=md), _now_'
+			)
+		);
+	}
+
 	#[DataProvider('dataForTestSearchAndReplaceIsSame')]
 	public function testSearchAndReplaceIsSame(
 		string $search,
@@ -126,5 +135,10 @@ class ParagraphTest extends TestCase {
 		string $expectedAgentJson
 	) {
 		Block::testToAgent($this, 'Paragraph', $blockJson, $expectedAgentJson);
+	}
+
+	#[DataProvider('dataForTestToMarkdownIsSame')]
+	public function testToMarkdownIsSame(string $blockJson, string $expectedMarkdown) {
+		Block::testToMarkdown($this, 'Paragraph', $blockJson, $expectedMarkdown);
 	}
 }

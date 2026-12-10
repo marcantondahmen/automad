@@ -37,6 +37,7 @@ namespace Automad\Blocks;
 
 use Automad\Blocks\Schema\AgentFieldSchema;
 use Automad\Blocks\Utils\Attr;
+use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
 use Automad\Models\ComponentCollection;
 use Automad\Models\Search\Replacement;
@@ -139,6 +140,42 @@ class Table extends AbstractBlock {
 		}, $block['data']['content']);
 
 		return $block;
+	}
+
+	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		$Page = $Automad->Context->get();
+		$rows = $block['data']['content'] ?? array();
+
+		if (empty($rows)) {
+			return '';
+		}
+
+		$columns = max(array_map('count', $rows));
+
+		$rowToMarkdown = function (array $cells) use ($columns, $Page): string {
+			$cells = array_map(
+				fn (mixed $cell): string => str_replace(array('|', "\n"), array('\|', ' '), Markdown::inline(strval($cell), $Page)),
+				array_pad($cells, $columns, '')
+			);
+
+			return '| ' . join(' | ', $cells) . ' |';
+		};
+
+		$header = !empty($block['data']['withHeadings']) ? array_shift($rows) : array();
+		$lines = array($rowToMarkdown($header), '| ' . join(' | ', array_fill(0, $columns, '---')) . ' |');
+
+		foreach ($rows as $row) {
+			$lines[] = $rowToMarkdown($row);
+		}
+
+		return join("\n", $lines);
 	}
 
 	/**

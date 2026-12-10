@@ -131,6 +131,23 @@ class EmbedTest extends TestCase {
 		);
 	}
 
+	public static function dataForTestToMarkdownIsSame() {
+		return array(
+			array(
+				'{"id": "1", "type": "embed", "data": {"source": "https://www.youtube.com/watch?v=abcdef"}, "tunes": []}',
+				'Embed: [https://www.youtube.com/watch?v=abcdef](https://www.youtube.com/watch?v=abcdef)'
+			),
+			array(
+				'{"id": "2", "type": "embed", "data": {"source": "https://www.youtube.com/watch?v=abcdef", "caption": "A <b>bold</b> caption"}, "tunes": []}',
+				"Embed: [https://www.youtube.com/watch?v=abcdef](https://www.youtube.com/watch?v=abcdef)\nA **bold** caption"
+			),
+			array(
+				'{"id": "3", "type": "embed", "data": {"source": "", "caption": "Caption"}, "tunes": []}',
+				''
+			)
+		);
+	}
+
 	#[DataProvider('dataForTestSearchAndReplaceIsSame')]
 	public function testSearchAndReplaceIsSame(
 		string $search,
@@ -160,5 +177,10 @@ class EmbedTest extends TestCase {
 		string $expectedAgentJson
 	) {
 		Block::testToAgent($this, 'Embed', $blockJson, $expectedAgentJson);
+	}
+
+	#[DataProvider('dataForTestToMarkdownIsSame')]
+	public function testToMarkdownIsSame(string $blockJson, string $expectedMarkdown) {
+		Block::testToMarkdown($this, 'Embed', $blockJson, $expectedMarkdown);
 	}
 }

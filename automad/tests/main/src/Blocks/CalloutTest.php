@@ -98,6 +98,19 @@ class CalloutTest extends TestCase {
 		);
 	}
 
+	public static function dataForTestToMarkdownIsSame() {
+		return array(
+			array(
+				'{"id": "1", "type": "callout", "data": {"title": "Note", "text": "Some <b>text</b>"}, "tunes": []}',
+				"Note:\nSome **text**"
+			),
+			array(
+				'{"id": "2", "type": "callout", "data": {"title": "", "text": "Only text"}, "tunes": []}',
+				'Only text'
+			)
+		);
+	}
+
 	#[DataProvider('dataForTestSearchAndReplaceIsSame')]
 	public function testSearchAndReplaceIsSame(
 		string $search,
@@ -127,5 +140,10 @@ class CalloutTest extends TestCase {
 		string $expectedAgentJson
 	) {
 		Block::testToAgent($this, 'Callout', $blockJson, $expectedAgentJson);
+	}
+
+	#[DataProvider('dataForTestToMarkdownIsSame')]
+	public function testToMarkdownIsSame(string $blockJson, string $expectedMarkdown) {
+		Block::testToMarkdown($this, 'Callout', $blockJson, $expectedMarkdown);
 	}
 }

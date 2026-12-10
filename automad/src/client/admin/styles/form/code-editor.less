@@ -1,0 +1,119 @@
+/*
+ *                    ....
+ *                  .:   '':.
+ *                  ::::     ':..
+ *                  ::.         ''..
+ *       .:'.. ..':.:::'    . :.   '':.
+ *      :.   ''     ''     '. ::::.. ..:
+ *      ::::.        ..':.. .''':::::  .
+ *      :::::::..    '..::::  :. ::::  :
+ *      ::'':::::::.    ':::.'':.::::  :
+ *      :..   ''::::::....':     ''::  :
+ *      :::::.    ':::::   :     .. '' .
+ *   .''::::::::... ':::.''   ..''  :.''''.
+ *   :..:::'':::::  :::::...:''        :..:
+ *   ::::::. '::::  ::::::::  ..::        .
+ *   ::::::::.::::  ::::::::  :'':.::   .''
+ *   ::: '::::::::.' '':::::  :.' '':  :
+ *   :::   :::::::::..' ::::  ::...'   .
+ *   :::  .::::::::::   ::::  ::::  .:'
+ *    '::'  '':::::::   ::::  : ::  :
+ *              '::::   ::::  :''  .:
+ *               ::::   ::::    ..''
+ *               :::: ..:::: .:''
+ *                 ''''  '''''
+ * 
+ *
+ * AUTOMAD
+ *
+ * Copyright (c) 2026 by Marc Anton Dahmen
+ * https://marcdahmen.de
+ *
+ * See LICENSE.md for license information.
+ */
+
+.am-f-code-editor {
+	@padding: 1rem;
+	position: relative;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: thin;
+	scrollbar-color: hsl(from var(--am-clr-text-muted) h s l / 0.4) transparent;
+	background-color: var(--am-clr-background-faded);
+	border-radius: @am-form-radius;
+	border: @am-form-border;
+	outline: @am-outline;
+	transition:
+		border 0.2s,
+		outline 0.2s;
+
+	&:focus-within {
+		border-color: var(--am-clr-border-active);
+	}
+
+	& &__stack {
+		display: grid;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	& &__highlight,
+	& &__input {
+		grid-area: 1 / 1;
+		box-sizing: border-box;
+		margin: 0;
+		padding: @padding;
+		border: 0;
+		border-radius: 0;
+		font-family: @am-code-font-family;
+		font-size: 1rem;
+		font-weight: normal;
+		line-height: @am-base-line-height;
+		letter-spacing: normal;
+		tab-size: 2;
+		white-space: pre;
+		word-break: normal;
+		overflow-wrap: normal;
+	}
+
+	& &__highlight {
+		min-height: 6rem;
+		overflow: visible;
+		background-color: transparent;
+		pointer-events: none;
+
+		& > code {
+			padding: 0;
+			font: inherit;
+			white-space: inherit;
+			background-color: transparent;
+		}
+	}
+
+	& &__input {
+		width: 100%;
+		height: 100%;
+		min-height: 0;
+		overflow: hidden;
+		resize: none;
+		outline: none;
+		box-shadow: none;
+		background-color: transparent;
+		color: transparent;
+		-webkit-text-fill-color: transparent;
+		caret-color: var(--am-clr-text);
+
+		&::placeholder {
+			opacity: 1;
+			color: var(--am-clr-text-muted);
+			-webkit-text-fill-color: var(--am-clr-text-muted);
+		}
+
+		// Keep selected text transparent in order to let the highlighted code shine through.
+		&::selection {
+			color: transparent;
+			-webkit-text-fill-color: transparent;
+			background-color: hsl(from var(--am-clr-text) h s l / 0.1);
+		}
+	}
+}

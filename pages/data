@@ -52,7 +52,7 @@
                                                     "id": "JLMS2mPlMo4cvQYhC1xXmrjwC6elWFKz",
                                                     "type": "buttons",
                                                     "data": {
-                                                        "gap": "0.5rem",
+                                                        "gap": "0.4rem",
                                                         "justify": "start",
                                                         "primaryLink": "/quick-start-guide",
                                                         "primaryOpenInNewTab": false,
@@ -65,7 +65,7 @@
                                                         "primaryText": "Quick Start Guide",
                                                         "secondaryLink": "/sign-in",
                                                         "secondaryOpenInNewTab": false,
-                                                        "secondaryText": "Sign in&nbsp;&nbsp;\u2192"
+                                                        "secondaryText": "Sign in&nbsp;"
                                                     },
                                                     "tunes": {
                                                         "className": "buttons",
@@ -158,8 +158,8 @@
         "template": "page_full_width_left",
         "private": false,
         ":created": "2023-02-17T10:36:01+00:00",
-        ":automadVersion": "2.0.0-beta.74",
-        ":lastModified": "2026-12-04T19:39:53+00:00",
-        ":lastPublished": "2026-12-04T19:42:37+00:00"
+        ":automadVersion": "2.0.0-beta.75",
+        ":lastModified": "2026-12-10T18:46:09+00:00",
+        ":lastPublished": "2026-12-10T18:46:45+00:00"
     }
 }

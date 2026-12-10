@@ -55,16 +55,16 @@
         },
         {
             "name": "automad/standard-lite",
-            "version": "0.3.0",
+            "version": "0.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/automadcms/automad-standard-lite.git",
-                "reference": "e457775f3a4d330d21579970595239d099fc0f14"
+                "reference": "75d04dec65a3678da2fbe28057da1b0378403799"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/automadcms/automad-standard-lite/zipball/e457775f3a4d330d21579970595239d099fc0f14",
-                "reference": "e457775f3a4d330d21579970595239d099fc0f14",
+                "url": "https://api.github.com/repos/automadcms/automad-standard-lite/zipball/75d04dec65a3678da2fbe28057da1b0378403799",
+                "reference": "75d04dec65a3678da2fbe28057da1b0378403799",
                 "shasum": ""
             },
             "require": {
@@ -91,7 +91,7 @@
             ],
             "support": {
                 "issues": "https://github.com/automadcms/automad-standard-lite/issues",
-                "source": "https://github.com/automadcms/automad-standard-lite/tree/0.3.0"
+                "source": "https://github.com/automadcms/automad-standard-lite/tree/0.3.1"
             },
             "funding": [
                 {
@@ -107,7 +107,7 @@
                     "type": "ko_fi"
                 }
             ],
-            "time": "2026-12-04T19:28:37+00:00"
+            "time": "2026-12-05T09:53:39+00:00"
         }
     ],
     "packages-dev": [],

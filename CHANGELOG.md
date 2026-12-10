@@ -1,8 +1,26 @@
 # Changelog
 
-## [v2.0.0-beta.75](https://github.com/marcantondahmen/automad/commit/71622a62232623d77d9856a5374ff77d715742b5)
+## [v2.0.0-beta.76](https://github.com/marcantondahmen/automad/commit/47cc8b7890ea8a0e423727d8ed149b8dbbb8c2ee)
 
-Fri, 4 Dec 2026 20:44:40 +0100
+Thu, 10 Dec 2026 19:47:33 +0100
+
+### New Features
+
+- add mcp support for class and id block attributes, custom css and shared settings ([3be64b134](https://github.com/marcantondahmen/automad/commit/3be64b13473ded5fb5c6580b0f6b9f6cb351a8ec))
+- default to markdown as page format when user agent is curl ([f9109b29c](https://github.com/marcantondahmen/automad/commit/f9109b29c53aa4fc8853d83b7901ac41f8f551aa))
+- optionally return pages in markdown format if requested by agents ([2a45eb584](https://github.com/marcantondahmen/automad/commit/2a45eb584aa11a9fff8e9c6b55632c234d9b02d0))
+- replace codeflask with own code editor class ([b5e83bdb2](https://github.com/marcantondahmen/automad/commit/b5e83bdb2d6307686445eb64bf80bc78c07a0b9f))
+- return markdown instead of plain text in mcp page read tool ([bd26284c0](https://github.com/marcantondahmen/automad/commit/bd26284c07c519d155c19666bd007503a106ef77))
+- update standard lite theme ([84e69453c](https://github.com/marcantondahmen/automad/commit/84e69453c6bd580f86e190a0fada65549cd3fd18))
+
+### Bugfixes
+
+- fix decoding of html entities in public pagelist controller ([32acc3c63](https://github.com/marcantondahmen/automad/commit/32acc3c6389ff29c62e507b97682ab5b85178fed))
+- fix undo and redo issues ([2673908cb](https://github.com/marcantondahmen/automad/commit/2673908cbe597127a93384a11f67afd3de85d9c7))
+
+## [v2.0.0-beta.75](https://github.com/marcantondahmen/automad/commit/3eac243f1db483d9c3141bfcb63a2c7b2bc90dd3)
+
+Fri, 4 Dec 2026 20:46:49 +0100
 
 ### New Features
 

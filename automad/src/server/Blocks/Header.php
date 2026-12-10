@@ -37,6 +37,7 @@ namespace Automad\Blocks;
 
 use Automad\Blocks\Schema\AgentFieldSchema;
 use Automad\Blocks\Utils\Attr;
+use Automad\Blocks\Utils\Markdown;
 use Automad\Core\Automad;
 use Automad\Core\Str;
 use Automad\Models\ComponentCollection;
@@ -112,6 +113,25 @@ class Header extends AbstractBlock {
 		);
 
 		return $block;
+	}
+
+	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	public static function toMarkdown(array $block, Automad $Automad): string {
+		$text = Markdown::inline(strval($block['data']['text'] ?? ''), $Automad->Context->get());
+
+		if ($text === '') {
+			return '';
+		}
+
+		$level = max(1, min(6, intval($block['data']['level'] ?? 2)));
+
+		return str_repeat('#', $level) . ' ' . str_replace("\n", ' ', $text);
 	}
 
 	/**

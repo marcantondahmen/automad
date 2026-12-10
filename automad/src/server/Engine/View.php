@@ -38,7 +38,6 @@ namespace Automad\Engine;
 use Automad\Admin\InPage;
 use Automad\Core\Automad;
 use Automad\Core\Debug;
-use Automad\Core\Resolve;
 use Automad\Engine\Processors\PostProcessor;
 use Automad\Engine\Processors\TemplateProcessor;
 
@@ -69,13 +68,6 @@ class View {
 	 */
 	public function __construct(Automad $Automad) {
 		$Page = $Automad->Context->get();
-
-		// Redirect page, if the defined URL variable differs from the original URL.
-		if ($Page->url != $Page->origUrl) {
-			$url = Resolve::absoluteUrlToRoot(Resolve::relativeUrlToBase($Page->url, $Page));
-			header('Location: ' . $url, true, 301);
-			exit();
-		}
 
 		$this->Automad = $Automad;
 		$this->template = $Page->getTemplate();

@@ -70,8 +70,14 @@ defined('AUTOMAD') or die('Direct access not permitted!');
  *	}
  *
  * @psalm-type AgentSchema = array{
- *		width: AgentFieldSchema,
+ *		width?: AgentFieldSchema,
  *		stretched?: AgentFieldSchema,
+ *		attributes?: array{
+ *			type: 'object',
+ *			description: string,
+ *			properties: array<string, AgentFieldSchema>,
+ *			additionalProperties: false
+ *		},
  *		data?: array{
  *			type: 'object',
  *			properties: array<string, AgentFieldSchema>,
@@ -102,27 +108,8 @@ abstract class AbstractBlock {
 			'id' => $data['id'] ?? Id::generate(),
 			'type' => $data['type'],
 			'data' => $savedBlock['data'] ?? array(),
-			'tunes' => $savedBlock['tunes'] ?? array()
+			'tunes' => static::hasTunes() ? self::tunesFromAgent($data, $savedBlock['tunes'] ?? array()) : array()
 		);
-
-		// The layout is always rebuilt from the incoming data, since `toAgent()` only exposes
-		// `stretched` and `width` when they are set. Omitting them has to clear the saved layout.
-		// All other tunes that are not exposed to agents are kept as they are.
-		$layout = array();
-
-		if (!empty($data['stretched'])) {
-			$layout['stretched'] = true;
-		}
-
-		if (!empty($data['width'])) {
-			$layout['width'] = $data['width'];
-		}
-
-		if (!empty($layout)) {
-			$block['tunes']['layout'] = $layout;
-		} else {
-			unset($block['tunes']['layout']);
-		}
 
 		$schema = static::agentDataSchema();
 
@@ -149,8 +136,10 @@ abstract class AbstractBlock {
 	 * @return AgentSchema
 	 */
 	public static function getAgentSchema(): array {
-		$properties = array(
-			'width' => new AgentFieldSchema(
+		$properties = array();
+
+		if (static::hasTunes()) {
+			$properties['width'] = new AgentFieldSchema(
 				'string',
 				<<< TXT
 					The block width as a fraction in the form of 1/2. 
@@ -159,14 +148,24 @@ abstract class AbstractBlock {
 					TXT,
 				true,
 				array('1/4', '1/3', '1/2', '2/3', '3/4', '1/1')
-			)
-		);
+			);
 
-		if (static::isStretchable()) {
-			$properties['stretched'] = new AgentFieldSchema(
-				'boolean',
-				'If true the section will be stretched to the full width.',
-				true
+			if (static::isStretchable()) {
+				$properties['stretched'] = new AgentFieldSchema(
+					'boolean',
+					'If true the section will be stretched to the full width.',
+					true
+				);
+			}
+
+			$properties['attributes'] = array(
+				'type' => 'object',
+				'description' => 'HTML attributes of the block. Omitted ones keep their value, an empty string removes them.',
+				'properties' => array(
+					'class' => new AgentFieldSchema('string', 'Space-separated CSS classes.', true),
+					'id' => new AgentFieldSchema('string', 'The unique HTML id. Not related to the block ID.', true)
+				),
+				'additionalProperties' => false
 			);
 		}
 
@@ -225,30 +224,41 @@ abstract class AbstractBlock {
 	 * Convert block data into an agent-optimized representation.
 	 *
 	 * @param BlockData $block
-	 * @param ComponentCollection $ComponentCollection
+	 * @param Automad $Automad
 	 * @return array
 	 */
-	public static function toAgent(array $block, ComponentCollection $ComponentCollection): array {
+	public static function toAgent(array $block, Automad $Automad): array {
 		$data = array('id' => $block['id'], 'type' => $block['type']);
 
-		$width = $block['tunes']['layout']['width'] ?? '';
+		if (static::hasTunes()) {
+			$width = $block['tunes']['layout']['width'] ?? '';
 
-		if ($width) {
-			$data['width'] = $width;
-		}
+			if ($width) {
+				$data['width'] = $width;
+			}
 
-		if (static::isStretchable()) {
-			$stretched = $block['tunes']['layout']['stretched'] ?? false;
+			if (static::isStretchable()) {
+				$stretched = $block['tunes']['layout']['stretched'] ?? false;
 
-			if ($stretched) {
-				$data['stretched'] = $stretched;
+				if ($stretched) {
+					$data['stretched'] = $stretched;
+				}
+			}
+
+			$attributes = array_filter(array(
+				'class' => $block['tunes']['className'] ?? '',
+				'id' => $block['tunes']['id'] ?? ''
+			), 'strlen');
+
+			if (!empty($attributes)) {
+				$data['attributes'] = $attributes;
 			}
 		}
 
 		$dataValues = array();
 
 		foreach (static::agentDataSchema() as $key => $fieldSchema) {
-			$value = self::getAgentValue($fieldSchema, $block, $key, $ComponentCollection);
+			$value = self::getAgentValue($fieldSchema, $block, $key, $Automad);
 
 			if (!is_null($value)) {
 				$dataValues[$key] = $value;
@@ -261,6 +271,15 @@ abstract class AbstractBlock {
 
 		return $data;
 	}
+
+	/**
+	 * Return a markdown representation of a block that is optimized for agents and LLMs.
+	 *
+	 * @param BlockData $block
+	 * @param Automad $Automad
+	 * @return string
+	 */
+	abstract public static function toMarkdown(array $block, Automad $Automad): string;
 
 	/**
 	 * Return a searchable string representation of a block.
@@ -281,6 +300,15 @@ abstract class AbstractBlock {
 	}
 
 	/**
+	 * Defines whether a block has tunes, such as the layout, a class or an id.
+	 *
+	 * @return bool
+	 */
+	protected static function hasTunes(): bool {
+		return true;
+	}
+
+	/**
 	 * Defines whether a block can be stretched.
 	 *
 	 * @return bool
@@ -295,14 +323,14 @@ abstract class AbstractBlock {
 	 * @param AgentFieldSchema $schema
 	 * @param BlockData $block
 	 * @param string $key
-	 * @param ComponentCollection $ComponentCollection
+	 * @param Automad $Automad
 	 * @return mixed
 	 */
-	private static function getAgentValue(AgentFieldSchema $schema, array $block, string $key, ComponentCollection $ComponentCollection): mixed {
+	private static function getAgentValue(AgentFieldSchema $schema, array $block, string $key, Automad $Automad): mixed {
 		$value = $schema->hasBlocks
 			? Blocks::toAgent(
 				$block['data']['content']['blocks'] ?? array(),
-				$ComponentCollection
+				$Automad
 			)
 			: ($block['data'][$key] ?? $schema->getDefault());
 
@@ -331,5 +359,45 @@ abstract class AbstractBlock {
 		}
 
 		return $required;
+	}
+
+	/**
+	 * Merge the layout and the attributes provided by an agent into the saved tunes.
+	 *
+	 * @param array $data
+	 * @param array $tunes
+	 * @return array
+	 */
+	private static function tunesFromAgent(array $data, array $tunes): array {
+		// The layout is always rebuilt from the incoming data, since `toAgent()` only exposes
+		// `stretched` and `width` when they are set. Omitting them has to clear the saved layout.
+		// All other tunes are kept as they are, unless they are explicitly set.
+		$layout = array();
+
+		if (!empty($data['stretched'])) {
+			$layout['stretched'] = true;
+		}
+
+		if (!empty($data['width'])) {
+			$layout['width'] = $data['width'];
+		}
+
+		if (!empty($layout)) {
+			$tunes['layout'] = $layout;
+		} else {
+			unset($tunes['layout']);
+		}
+
+		// Values are sanitized the same way as in the dashboard,
+		// see automad/src/client/admin/editor/tunes/Class.ts and Id.ts.
+		if (isset($data['attributes']['class'])) {
+			$tunes['className'] = trim(preg_replace('/[^\w\s-]+/', '-', strval($data['attributes']['class'])) ?? '');
+		}
+
+		if (isset($data['attributes']['id'])) {
+			$tunes['id'] = preg_replace('/[^\w-]+/', '-', trim(strval($data['attributes']['id']))) ?? '';
+		}
+
+		return array_filter($tunes, fn (mixed $value): bool => $value !== '');
 	}
 }
