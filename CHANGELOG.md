@@ -1,8 +1,17 @@
 # Changelog
 
-## [v2.0.0-beta.76](https://github.com/marcantondahmen/automad/commit/47cc8b7890ea8a0e423727d8ed149b8dbbb8c2ee)
+## [v2.0.0-beta.77](https://github.com/marcantondahmen/automad/commit/4f62da41fe858d045726b0de81977865390ba422)
 
-Thu, 10 Dec 2026 19:47:33 +0100
+Thu, 10 Dec 2026 21:43:28 +0100
+
+### Bugfixes
+
+- remove curl user agent from content format negotiation and improve agent markdown content discovery ([4f62da41f](https://github.com/marcantondahmen/automad/commit/4f62da41fe858d045726b0de81977865390ba422))
+- sanitize page paths ([b706a6ba7](https://github.com/marcantondahmen/automad/commit/b706a6ba78c26f29b3fd16aac1852a15df30320a))
+
+## [v2.0.0-beta.76](https://github.com/marcantondahmen/automad/commit/575852e474a0e500df3f90738bf25d257824de8a)
+
+Thu, 10 Dec 2026 19:50:43 +0100
 
 ### New Features
 
