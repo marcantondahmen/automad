@@ -100,9 +100,6 @@ class Gallery extends AbstractBlock {
 		$imageSets = array();
 		$fallback = '';
 
-		// The $first image is used for the Str::findFirstImage() method.
-		$first = $files[0];
-
 		$width = $settings['layout'] != 'rows' ? $settings['columnWidthPx'] : 0.0;
 		$height = $settings['layout'] != 'columns' ? $settings['rowHeightPx'] : 0.0;
 
@@ -126,7 +123,7 @@ class Gallery extends AbstractBlock {
 		$json = rawurlencode(strval(json_encode(array('imageSets' => $imageSets, 'settings' => $settings), JSON_UNESCAPED_SLASHES)));
 		$attr = Attr::render($block['tunes']);
 
-		return "<am-gallery first=\"$first\" $attr data=\"$json\"><noscript>$fallback</noscript></am-gallery>";
+		return "<am-gallery $attr data=\"$json\"><noscript>$fallback</noscript></am-gallery>";
 	}
 
 	/**

@@ -103,9 +103,6 @@ class ImageSlideshow extends AbstractBlock {
 		$imageSets = array();
 		$fallback = '';
 
-		// The $first image is used for the Str::findFirstImage() method.
-		$first = $files[0];
-
 		foreach ($files as $file) {
 			$ImgLoaderSet = new ImgLoaderSet($file, $Automad, $settings['imageWidthPx'], $settings['imageHeightPx'], true);
 			$imageSets[] = array(
@@ -125,7 +122,7 @@ class ImageSlideshow extends AbstractBlock {
 		$json = rawurlencode(strval(json_encode(array('imageSets' => $imageSets, 'settings' => $settings), JSON_UNESCAPED_SLASHES)));
 		$attr = Attr::render($block['tunes']);
 
-		return "<am-image-slideshow first=\"$first\" $attr data=\"$json\"><noscript>$fallback</noscript></am-image-slideshow>";
+		return "<am-image-slideshow $attr data=\"$json\"><noscript>$fallback</noscript></am-image-slideshow>";
 	}
 
 	/**

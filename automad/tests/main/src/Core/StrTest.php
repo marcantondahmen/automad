@@ -35,24 +35,45 @@ class StrTest extends TestCase {
 			),
 			array(<<<HTML
 				Test
-				<am-img-loader src="test-01.png" width="2670" height="1780" image="xxxxx" preload="xxxxx"></am-img-loader>
+				<img data-src="lazy.png" srcset="small.png 500w" src="test-01.png" />
 				Test
 				HTML,
 				'test-01.png'
 			),
 			array(<<<HTML
 				Test
-				<am-gallery first="gallery-01.png" data="xxxxx"></am-gallery>
+				<am-img-loader alt="" width="2670" height="1780" image="xxxxx" preload="xxxxx"><noscript><img src="image-01.png" alt="" loading="lazy"></noscript></am-img-loader>
 				Test
 				HTML,
-				'gallery-01.png'
+				'image-01.png'
 			),
 			array(<<<HTML
 				Test
-				<am-image-slideshow first="slideshow-01.png" data="xxxxx"></am-image-slideshow>
+				<am-gallery data="xxxxx"><noscript><img src="/cache/images/gallery-01.png" alt="gallery-01.png" loading="lazy"><img src="/cache/images/gallery-02.png" alt="gallery-02.png" loading="lazy"></noscript></am-gallery>
 				Test
 				HTML,
-				'slideshow-01.png'
+				'/cache/images/gallery-01.png'
+			),
+			array(<<<HTML
+				Test
+				<am-image-slideshow data="xxxxx"><noscript><img src="/cache/images/slideshow-01.png" alt="slideshow-01.png" loading="lazy"><img src="/cache/images/slideshow-02.png" alt="slideshow-02.png" loading="lazy"></noscript></am-image-slideshow>
+				Test
+				HTML,
+				'/cache/images/slideshow-01.png'
+			),
+			array(<<<HTML
+				Test
+				<am-img-loader src="test-01.png" image="xxxxx" preload="xxxxx"></am-img-loader>
+				Test
+				HTML,
+				''
+			),
+			array(<<<HTML
+				Test
+				<am-gallery data="xxxxx"><noscript></noscript></am-gallery>
+				Test
+				HTML,
+				''
 			)
 		);
 	}

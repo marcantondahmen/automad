@@ -110,6 +110,8 @@ class Str {
 
 	/**
 	 * Find the URL of the first image within rendered HTML markup.
+	 * Note that image blocks are covered as well, since they include
+	 * plain img tags as noscript fallbacks.
 	 *
 	 * @param string $str
 	 * @return string The URL of the first image or an empty string
@@ -119,7 +121,7 @@ class Str {
 			return '';
 		}
 
-		preg_match('/<(?:img|am-img-loader|am-gallery|am-image-slideshow)[^>]+(?:first|src)="([^"]+)"/is', $str, $matches);
+		preg_match('/<img\b[^>]*\ssrc="([^"]+)"/is', $str, $matches);
 
 		if (!empty($matches[1])) {
 			return $matches[1];
