@@ -266,8 +266,6 @@ class Config {
 
 		// UPDATE
 		self::set('AM_UPDATE_ITEMS', '/automad, /lib, /index.php');
-		self::set('AM_UPDATE_BRANCH', 'v2');
-		self::set('AM_UPDATE_REPO', 'automadcms/automad-dist');
 		self::set('AM_UPDATE_TEMP', AM_BASE_DIR . AM_DIR_CACHE . '/update');
 
 		// Packagist
