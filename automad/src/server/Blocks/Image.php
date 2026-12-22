@@ -95,7 +95,7 @@ class Image extends AbstractBlock {
 				height="{$ImgLoaderSet->height}" 
 				image="{$ImgLoaderSet->image}" 
 				preload="{$ImgLoaderSet->preload}"
-			><noscript><img src="$src" alt="$alt" loading="lazy"></noscript></am-img-loader>
+			><noscript><img src="$ImgLoaderSet->image" alt="$alt" loading="lazy"></noscript></am-img-loader>
 			HTML;
 		$caption = '';
 
