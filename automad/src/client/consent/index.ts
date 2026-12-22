@@ -309,8 +309,9 @@ class ConsentComponent extends HTMLElement {
 				ConsentComponent.banner.classList.add(cls.bannerSmall);
 				ConsentComponent.banner.setAttribute(
 					'title',
-					decodeURIComponent(window.amCookieConsentTooltip) ||
-						'Manage cookie consent'
+					decodeURIComponent(
+						window.amCookieConsentTooltip || 'Manage cookie consent'
+					)
 				);
 
 				renderRevoke();
@@ -397,7 +398,7 @@ class ConsentPlaceholderComponent extends HTMLElement {
 
 		this.innerHTML = `
 			${COOKIE_ICON}
-			<span>${decodeURIComponent(window.amCookieConsentPlaceholder) || 'Cookies are disabled'}</span>
+			<span>${decodeURIComponent(window.amCookieConsentPlaceholder || 'Cookies are disabled')}</span>
 		`;
 	}
 }
