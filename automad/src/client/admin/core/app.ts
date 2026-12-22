@@ -195,6 +195,15 @@ export class App {
 	}
 
 	/**
+	 * True if packages can be installed from private repositories.
+	 *
+	 * @static
+	 */
+	static get packageRepositoriesEnabled(): boolean {
+		return App.getState('packageRepositoriesEnabled');
+	}
+
+	/**
 	 * The pages array used to build the nav tree.
 	 *
 	 * @static

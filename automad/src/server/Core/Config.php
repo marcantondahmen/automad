@@ -77,6 +77,8 @@ class Config {
 		'AM_MCP_SERVER_ENABLED',
 		'AM_MCP_SERVER_URL',
 		'AM_OPEN_BASEDIR_ENABLED',
+		'AM_PACKAGE_FILTER_REGEX',
+		'AM_PACKAGE_REPOSITORIES_ENABLED',
 		'AM_PASSWORD_MIN_LENGTH',
 		'AM_PASSWORD_REQUIRED_CHARS'
 	);
@@ -270,7 +272,12 @@ class Config {
 
 		// Packagist
 		self::set('AM_PACKAGE_REGISTRY', 'https://registry.automad.org/2.0.0-alpha.43.json');
-		self::set('AM_PACKAGE_FILTER_REGEX', '.');
+
+		// Only allow public packages with a matching name. Private repositories are not filtered.
+		self::set('AM_PACKAGE_FILTER_REGEX', '^(automad|dahmen|revitron)/');
+
+		// Allow installing packages from private GitHub or GitLab repositories.
+		self::set('AM_PACKAGE_REPOSITORIES_ENABLED', true);
 
 		// I18n
 		self::set('AM_I18N_ENABLED', false);

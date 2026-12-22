@@ -313,6 +313,18 @@
 		}
 	}
 
+	&[disabled] {
+		cursor: not-allowed !important;
+		border: @am-card-border;
+		box-shadow: none;
+	}
+
+	&[disabled] &__icon,
+	&[disabled] &__title,
+	&[disabled] &__body {
+		color: var(--am-clr-text-muted);
+	}
+
 	&__footer {
 		display: flex;
 		justify-content: space-between;

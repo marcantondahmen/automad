@@ -45,6 +45,7 @@ export interface SwitcherDropdownData {
 export interface SwitcherDropdownItem {
 	title: string;
 	section: Section;
+	disabled?: boolean;
 }
 
 interface SwitcherDropdownOverview {
@@ -145,6 +146,7 @@ class SwitcherDropdownComponent extends BaseComponent {
 				<am-switcher-link
 					class="${CSS.dropdownLink}"
 					${Attr.section}="${item.section}"
+					${item.disabled ? 'disabled' : ''}
 				>
 					${item.title}
 				</am-switcher-link>
