@@ -112,6 +112,48 @@ class HeadTest extends TestCase {
 					</body>
 				</html>
 				HTML,
+			),
+			array(
+				<<< HTML
+				<!DOCTYPE html>
+				<html>
+					<head lang="en" prefix="og: https://ogp.me/ns#">
+						<title>Test</title>
+					</head>
+					<body>
+					</body>
+				</html>
+				HTML,
+				'<style></style>',
+				<<< HTML
+				<!DOCTYPE html>
+				<html>
+					<head lang="en" prefix="og: https://ogp.me/ns#"><style></style>
+						<title>Test</title>
+					</head>
+					<body>
+					</body>
+				</html>
+				HTML,
+			),
+			array(
+				<<< HTML
+				<!DOCTYPE html>
+				<html>
+					<header class="test">
+						Test
+					</header>
+				</html>
+				HTML,
+				'<style></style>',
+				<<< HTML
+				<!DOCTYPE html>
+				<html>
+					<header class="test">
+						Test
+					</header>
+				</html>
+				HTML,
 			)
 		);
 	}
