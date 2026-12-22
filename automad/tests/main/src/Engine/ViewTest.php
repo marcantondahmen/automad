@@ -4,6 +4,7 @@ namespace Automad\Engine;
 
 use Automad\App;
 use Automad\Auth\Session\Session;
+use Automad\Core\Image;
 use Automad\Test\Mock;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
@@ -59,6 +60,7 @@ class ViewTest extends TestCase {
 		$assets = self::getAssets();
 		$custom = self::getCustomizations();
 		$pagesDir = AM_DIR_PAGES;
+		$cachedImage = new Image(AM_BASE_DIR . AM_DIR_SHARED . '/image.png', 0, 0, true);
 
 		$templates = array(
 			'block_assets_01' => <<<HTML
@@ -93,7 +95,7 @@ class ViewTest extends TestCase {
 						<html lang="en"> <head>{$metaTags} {$assets->extensionCSS}{$assets->extensionJS}{$custom->head}</head> <body> Asset Test {$custom->bodyEnd}</body> </html>
 						HTML,
 			'falsy' => '0//false/0/1',
-			'find_first_image_01' => '/shared/image.png',
+			'find_first_image_01' => $cachedImage->file,
 			'find_first_image_02' => '/shared/image.png',
 			'for_01' => '1, 2, 3, 4, 5',
 			'if_01' => 'True',

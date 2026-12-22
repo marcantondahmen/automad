@@ -222,6 +222,8 @@ class Config {
 		// Define all constants which are not defined yet by the config file.
 		// DIR
 		self::set('AM_DIR_PAGES', '/pages');
+		// Note that the shared directory is not configurable. The "/shared" path is also hardcoded in the dashboard
+		// and in the server rules. The constant is only overridden in tests.
 		self::set('AM_DIR_SHARED', '/shared');
 		self::set('AM_DIR_PACKAGES', '/packages');
 		self::set('AM_DIR_CACHE', '/cache');
