@@ -151,14 +151,6 @@ class File {
 			Debug::log($importUrl, 'Local URL');
 		}
 
-		$data = Fetch::request($importUrl);
-
-		if (empty($data)) {
-			$Messenger->setError(Text::get('importFailedError'));
-
-			return '';
-		}
-
 		if ($pageUrl) {
 			$Automad = Automad::fromCache();
 			$Page = $Automad->getPage($pageUrl);
@@ -174,7 +166,22 @@ class File {
 			$dir = AM_BASE_DIR . AM_DIR_SHARED . '/';
 		}
 
-		$fileName = self::save($dir, preg_replace('/\?.*/', '', basename($importUrl)) ?? '', $data, $Messenger);
+		// Download to a temporary file outside of the web root in order to keep the memory usage low.
+		$tmp = AM_DIR_TMP . '/import_' . uniqid();
+		$fileName = '';
+		$errno = 0;
+
+		if (Fetch::download($importUrl, $tmp, $errno) && filesize($tmp)) {
+			$fileName = self::save($dir, preg_replace('/\?.*/', '', basename($importUrl)) ?? '', $tmp, $Messenger);
+		} elseif ($errno === CURLE_FILESIZE_EXCEEDED) {
+			$Messenger->setError(str_replace('{}', strval(AM_CURL_MAX_FILESIZE), Text::get('importMaxFilesizeError')));
+		} else {
+			$Messenger->setError(Text::get('importFailedError'));
+		}
+
+		if (file_exists($tmp)) {
+			unlink($tmp);
+		}
 
 		if ($fileName) {
 			DiskUsage::refresh();
@@ -185,21 +192,21 @@ class File {
 	}
 
 	/**
-	 * Save data as a file in a given directory. The file name is slugged and validated before anything
+	 * Move a temporary file to a given directory. The file name is slugged and validated before anything
 	 * is written to the directory. In case the name has no allowed file extension, the extension is
-	 * derived from the image MIME type of the data, if possible.
+	 * derived from the image MIME type of the file, if possible.
 	 *
 	 * @param string $dir
 	 * @param string $name
-	 * @param string $data
+	 * @param string $tmp
 	 * @param Messenger $Messenger
 	 * @return string the final file name of the saved file or an empty string in case of an error
 	 */
-	public static function save(string $dir, string $name, string $data, Messenger $Messenger): string {
+	public static function save(string $dir, string $name, string $tmp, Messenger $Messenger): string {
 		$fileName = Str::slug($name);
 
 		if (!FileSystem::isAllowedFileType($fileName)) {
-			$fileName .= FileSystem::getImageExtensionFromData($data);
+			$fileName .= FileSystem::getImageExtensionFromMimeType($tmp);
 		}
 
 		if (!FileSystem::isAllowedFileType($fileName) || self::isReservedFileName($fileName)) {
@@ -208,11 +215,15 @@ class File {
 			return '';
 		}
 
-		if (!FileSystem::write($dir . $fileName, $data)) {
+		FileSystem::makeDir($dir);
+
+		if (!@rename($tmp, $dir . $fileName)) {
 			$Messenger->setError(Text::get('couldNotSaveError') . ' "' . $fileName . '"');
 
 			return '';
 		}
+
+		@chmod($dir . $fileName, AM_PERM_FILE);
 
 		return $fileName;
 	}

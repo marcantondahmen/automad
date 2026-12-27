@@ -205,26 +205,6 @@ class FileSystem {
 	}
 
 	/**
-	 * Get file extension for images based on the MIME type of the given image data.
-	 *
-	 * @param string $data
-	 * @return string The extension or an empty string
-	 */
-	public static function getImageExtensionFromData(string $data): string {
-		if (!$data) {
-			return '';
-		}
-
-		$getimagesize = getimagesizefromstring($data);
-
-		if (!$getimagesize) {
-			return '';
-		}
-
-		return self::getImageExtensionByMimeType($getimagesize['mime']);
-	}
-
-	/**
 	 * Get file extension for images based on mime types.
 	 *
 	 * @param string $file

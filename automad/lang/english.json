@@ -302,6 +302,7 @@
 	"import": "Import",
 	"importFailedError": "The file import has failed!",
 	"importFromUrl": "Import",
+	"importMaxFilesizeError": "The file exceeds the maximum import size of {} MB.",
 	"importUrl": "Enter a file URL",
 	"importing": "Importing ...",
 	"inPageEditDisable": "Disable Editing",

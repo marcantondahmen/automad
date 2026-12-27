@@ -11,6 +11,7 @@ class FileTest extends TestCase {
 	const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 	private string $dir = '';
+	private array $tmpFiles = array();
 
 	protected function setUp(): void {
 		$this->dir = FileSystem::getTmpDir() . '/import-test-' . uniqid() . '/';
@@ -24,6 +25,10 @@ class FileTest extends TestCase {
 		}
 
 		rmdir($this->dir);
+
+		foreach (array_filter($this->tmpFiles, 'file_exists') as $file) {
+			unlink($file);
+		}
 	}
 
 	public static function dataForTestImportRejectsReservedBasename() {
@@ -43,7 +48,7 @@ class FileTest extends TestCase {
 		$Messenger = new Messenger();
 
 		/** @disregard */
-		$this->assertSame('', File::save($this->dir, $name, $data, $Messenger));
+		$this->assertSame('', File::save($this->dir, $name, $this->createTmpFile($data), $Messenger));
 
 		/** @disregard */
 		$this->assertNotEmpty($Messenger->getError());
@@ -62,10 +67,10 @@ class FileTest extends TestCase {
 		$Messenger = new Messenger();
 
 		/** @disregard */
-		$this->assertSame('file.pdf', File::save($this->dir, 'File.pdf', 'pdf', $Messenger));
+		$this->assertSame('file.pdf', File::save($this->dir, 'File.pdf', $this->createTmpFile('pdf'), $Messenger));
 
 		/** @disregard */
-		$this->assertSame('image.png', File::save($this->dir, 'image', base64_decode(self::PNG), $Messenger));
+		$this->assertSame('image.png', File::save($this->dir, 'image', $this->createTmpFile(base64_decode(self::PNG)), $Messenger));
 
 		/** @disregard */
 		$this->assertSame('', $Messenger->getError());
@@ -75,21 +80,36 @@ class FileTest extends TestCase {
 
 		/** @disregard */
 		$this->assertFileExists($this->dir . 'image.png');
+
+		if (PHP_OS_FAMILY !== 'Windows') {
+			/** @disregard */
+			$this->assertSame(AM_PERM_FILE, fileperms($this->dir . 'file.pdf') & 0777);
+		}
 	}
 
 	public function testImportValidatesBeforePlacingInWebRoot() {
 		$Messenger = new Messenger();
 
 		/** @disregard */
-		$this->assertSame('', File::save($this->dir, str_repeat('a', 96) . '.php.jpg', '<?php echo "pwned";', $Messenger));
+		$this->assertSame('', File::save($this->dir, str_repeat('a', 96) . '.php.jpg', $this->createTmpFile('<?php echo "pwned";'), $Messenger));
 
 		/** @disregard */
-		$this->assertSame('', File::save($this->dir, 'script', '<?php echo "pwned";', $Messenger));
+		$this->assertSame('', File::save($this->dir, 'script', $this->createTmpFile('<?php echo "pwned";'), $Messenger));
 
 		/** @disregard */
 		$this->assertNotEmpty($Messenger->getError());
 
 		/** @disregard */
 		$this->assertSame(array(), FileSystem::glob($this->dir . '*'));
+	}
+
+	private function createTmpFile(string $data): string {
+		$file = FileSystem::getTmpDir() . '/import-test-' . uniqid('', true);
+
+		file_put_contents($file, $data);
+		chmod($file, 0600);
+		$this->tmpFiles[] = $file;
+
+		return $file;
 	}
 }
