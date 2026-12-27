@@ -1,8 +1,27 @@
 # Changelog
 
-## [v2.0.0-beta.78](https://github.com/marcantondahmen/automad/commit/588abc45c7983faa43083a312f556a0db0fb08d2)
+## [v2.0.0-beta.79](https://github.com/marcantondahmen/automad/commit/8150a54d05039748a616cca9d8529fccccd40f27)
 
-Thu, 10 Dec 2026 22:58:30 +0100
+Sun, 27 Dec 2026 17:19:17 +0100
+
+### New Features
+
+- add option to disable installation of private packages ([c5bfd78ec](https://github.com/marcantondahmen/automad/commit/c5bfd78ec67f640a1ef733e848d3c0d9c7fd6710))
+- add upload and curl file size limits ([e34aaf494](https://github.com/marcantondahmen/automad/commit/e34aaf494428a0b46b70deb0aabf68a35e5c597b))
+- import files straight to disk and improve error messages ([8150a54d0](https://github.com/marcantondahmen/automad/commit/8150a54d05039748a616cca9d8529fccccd40f27))
+- improve stability of system updates ([b7469db24](https://github.com/marcantondahmen/automad/commit/b7469db2436346c2299ca0ebc12211ba16af5879))
+- keep the latest 10 page revisions for each interval ([035d013f6](https://github.com/marcantondahmen/automad/commit/035d013f6e401ad6a501907f35bfe1be8181f31e))
+- remove dependency from external package installer composer plugin ([9e452eb0b](https://github.com/marcantondahmen/automad/commit/9e452eb0b7285ca7d20cd2aa7f527a674af7d2e8))
+
+### Bugfixes
+
+- fix decoding of custom cookie consent labels ([0419dd86d](https://github.com/marcantondahmen/automad/commit/0419dd86dc10fae583015e9accaf68d65df66079))
+- fix meta tag injection when head has attributes ([5835cf6c5](https://github.com/marcantondahmen/automad/commit/5835cf6c54c9374c275b0339636ee66521eb23b5))
+- remove old mcp card urls ([b805f5c52](https://github.com/marcantondahmen/automad/commit/b805f5c5218481416825d7201d14797e0afc8ed1))
+
+## [v2.0.0-beta.78](https://github.com/marcantondahmen/automad/commit/e35e5caddb6dd02388f1e84bd295c21ade1779c3)
+
+Thu, 10 Dec 2026 23:02:36 +0100
 
 ### New Features
 

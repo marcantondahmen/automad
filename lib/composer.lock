@@ -12,12 +12,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/automadcms/automad-language-packs.git",
-                "reference": "4a106669145dca6589a6e6fdc720defb91d9dc4a"
+                "reference": "be489a0cc9e6cc5dda8f8d53c77d4d2fc8406431"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/automadcms/automad-language-packs/zipball/4a106669145dca6589a6e6fdc720defb91d9dc4a",
-                "reference": "4a106669145dca6589a6e6fdc720defb91d9dc4a",
+                "url": "https://api.github.com/repos/automadcms/automad-language-packs/zipball/be489a0cc9e6cc5dda8f8d53c77d4d2fc8406431",
+                "reference": "be489a0cc9e6cc5dda8f8d53c77d4d2fc8406431",
                 "shasum": ""
             },
             "default-branch": true,
@@ -55,8 +55,8 @@
                     "type": "ko_fi"
                 }
             ],
-            "time": "2026-11-09T19:23:15+00:00",
-            "published-time": "2026-11-09T19:23:22+00:00"
+            "time": "2026-12-27T16:22:31+00:00",
+            "published-time": "2026-12-27T16:23:14+00:00"
         },
         {
             "name": "bacon/bacon-qr-code",
