@@ -3,6 +3,7 @@
 namespace Automad\Models;
 
 use Automad\Core\Messenger;
+use Automad\System\DiskUsage;
 use Automad\System\FileSystem;
 use PHPUnit\Framework\TestCase;
 
@@ -37,6 +38,39 @@ class FileCollectionTest extends TestCase {
 			rmdir($this->chunkCacheDir . '/tmp');
 			rmdir($this->chunkCacheDir);
 		}
+	}
+
+	public function testUploadRejectsFilesExceedingMaxFilesize() {
+		$tmp = $this->dir . 'chunk.tmp';
+		$cache = $this->chunkCacheDir . '/tmp/' . $this->uuid . '.chunks';
+
+		// The limit is 1 MB in tests. All previous chunks together already have the maximum size.
+		FileSystem::write($cache, str_repeat('a', 1024 * 1024));
+		FileSystem::write(DiskUsage::FILE_CACHE, '0');
+		file_put_contents($tmp, 'a');
+
+		$chunk = (object) array(
+			'dzchunkindex' => '1',
+			'dzchunkbyteoffset' => '1048576',
+			'dzchunksize' => 1048576,
+			'dztotalchunkcount' => 2,
+			'dzuuid' => $this->uuid,
+			'tmp_name' => $tmp,
+			'name' => 'image.jpg'
+		);
+
+		$Messenger = new Messenger();
+
+		FileCollection::upload($chunk, $this->dir, $Messenger);
+
+		/** @disregard */
+		$this->assertStringContainsString('1 MB', $Messenger->getError());
+
+		/** @disregard */
+		$this->assertFileDoesNotExist($this->dir . 'image.jpg');
+
+		/** @disregard */
+		$this->assertFileDoesNotExist($cache);
 	}
 
 	public function testUploadRejectsNameTruncatingToPhp() {

@@ -303,6 +303,15 @@ export class App {
 	}
 
 	/**
+	 * The maximum size in MB for uploaded files.
+	 *
+	 * @static
+	 */
+	static get uploadMaxFilesize(): number {
+		return App.getState('uploadMaxFilesize');
+	}
+
+	/**
 	 * The current user.
 	 *
 	 * @static

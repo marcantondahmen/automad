@@ -728,6 +728,7 @@
 	"unusedFieldRemove": "Remove",
 	"uploadCancelled": "The upload has been cancelled",
 	"uploadImageError": "Error while uploading the image.",
+	"uploadMaxFilesizeError": "The file exceeds the maximum upload size of {} MB.",
 	"uploadWatermark": "Upload watermark",
 	"uploadedFiles": "Files",
 	"uploadedSuccess": "Successfully uploaded",

@@ -59,6 +59,7 @@ class Config {
 		'AM_CACHE_ENABLED',
 		'AM_CACHE_LIFETIME',
 		'AM_CACHE_MONITOR_DELAY',
+		'AM_CURL_MAX_FILESIZE',
 		'AM_DEBUG_BROWSER',
 		'AM_DEBUG_ENABLED',
 		'AM_DEBUG_LOG_MAX_SIZE',
@@ -79,7 +80,8 @@ class Config {
 		'AM_PACKAGE_FILTER_REGEX',
 		'AM_PACKAGE_REPOSITORIES_ENABLED',
 		'AM_PASSWORD_MIN_LENGTH',
-		'AM_PASSWORD_REQUIRED_CHARS'
+		'AM_PASSWORD_REQUIRED_CHARS',
+		'AM_UPLOAD_MAX_FILESIZE'
 	);
 
 	/**
@@ -312,6 +314,12 @@ class Config {
 
 		// Disk quota in MB
 		self::set('AM_DISK_QUOTA', 0);
+
+		// Maximum size in MB for files that are uploaded using the dashboard. Use 0 to disable the limit.
+		self::set('AM_UPLOAD_MAX_FILESIZE', 512);
+
+		// Maximum size in MB for files and responses that are fetched using cURL. Use 0 to disable the limit.
+		self::set('AM_CURL_MAX_FILESIZE', AM_UPLOAD_MAX_FILESIZE);
 
 		// Disable cookie consent banner.
 		self::set('AM_CONSENT_CHECK_ENABLED', true);

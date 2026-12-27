@@ -222,7 +222,26 @@ class FileCollection {
 
 		FileSystem::makeDir($cacheDir);
 
-		if ($chunk->dzchunkindex === '0' && $chunk->dzchunkbyteoffset === '0') {
+		$isFirstChunk = $chunk->dzchunkindex === '0' && $chunk->dzchunkbyteoffset === '0';
+		$uploadedSize = intval(filesize($chunk->tmp_name));
+
+		if (!$isFirstChunk && file_exists($cache)) {
+			$uploadedSize += intval(filesize($cache));
+		}
+
+		// Server limits such as upload_max_filesize only apply to single chunks and not to the whole file.
+		if (AM_UPLOAD_MAX_FILESIZE && $uploadedSize > AM_UPLOAD_MAX_FILESIZE * 1024 * 1024) {
+			$Messenger->setError(str_replace('{}', strval(AM_UPLOAD_MAX_FILESIZE), Text::get('uploadMaxFilesizeError')));
+
+			if (file_exists($cache)) {
+				unlink($cache);
+				DiskUsage::clearCache();
+			}
+
+			return;
+		}
+
+		if ($isFirstChunk) {
 			self::clearChunks($cacheDir);
 			move_uploaded_file($chunk->tmp_name, $cache);
 		} else {
