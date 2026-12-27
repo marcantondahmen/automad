@@ -16,10 +16,20 @@
     "scripts": {
         "post-create-project-cmd": "@php automad/console user:create"
     },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "lib/package-installer/stub",
+            "options": {
+                "symlink": false,
+                "reference": "config"
+            }
+        }
+    ],
     "require": {
         "php": ">=8.2",
-        "automad/package-installer": "^1.1",
-        "automad/standard-lite": "^0.3.0"
+        "automad/package-installer": "^1.2",
+        "automad/standard-lite": "^0.3.1"
     },
     "config": {
         "platform": {
