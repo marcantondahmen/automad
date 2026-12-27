@@ -53,6 +53,7 @@ class Composer {
 	const COMPOSER_FILE = AM_BASE_DIR . '/composer.json';
 	const COMPOSER_VERSION = '2.9.3';
 	const INSTALL_DIR = AM_BASE_DIR . AM_DIR_CACHE . '/composer';
+	const PACKAGE_INSTALLER_DIR = 'lib/package-installer/stub';
 
 	/**
 	 * The path to the downloaded phar file.
@@ -100,7 +101,7 @@ class Composer {
 		$decoded['config'] = array_merge_recursive($config, array('allow-plugins' => array()));
 		$decoded['config']['allow-plugins']['automad/package-installer'] = true;
 
-		self::writeConfig($decoded);
+		self::writeConfig(self::addPackageInstallerRepository($decoded));
 
 		if ($updatePackageInstaller) {
 			$this->run('require automad/package-installer');
@@ -109,6 +110,33 @@ class Composer {
 
 		$this->run('clear-cache');
 		Auth::get()->setEnv();
+	}
+
+	/**
+	 * Add the repository of the bundled package installer to a given config in case it is missing.
+	 * This is required for existing sites, since the composer.json file is not replaced by updates.
+	 *
+	 * @param array $config
+	 * @return array
+	 */
+	public static function addPackageInstallerRepository(array $config): array {
+		$repositories = $config['repositories'] ?? array();
+
+		foreach ($repositories as $repo) {
+			if (($repo['url'] ?? '') === self::PACKAGE_INSTALLER_DIR) {
+				return $config;
+			}
+		}
+
+		array_unshift($repositories, array(
+			'type' => 'path',
+			'url' => self::PACKAGE_INSTALLER_DIR,
+			'options' => array('symlink' => false, 'reference' => 'config')
+		));
+
+		$config['repositories'] = $repositories;
+
+		return $config;
 	}
 
 	/**

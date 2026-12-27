@@ -199,7 +199,7 @@ class SearchTest extends TestCase {
 						"url": ""
 					},
 					{
-						"count": 4,
+						"count": 5,
 						"fieldResultsArray": [
 							{
 								"context": "<mark>Test</mark> String",
@@ -214,6 +214,11 @@ class SearchTest extends TestCase {
 							{
 								"context": "<mark>test</mark>",
 								"field": "link",
+								"matches": ["test"]
+							},
+							{
+								"context": "/automad/<mark>test</mark>s/main/shared/image.png",
+								"field": "+findFirstImage",
 								"matches": ["test"]
 							},
 							{

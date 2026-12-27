@@ -88,17 +88,14 @@ class Image extends AbstractBlock {
 		$alt = $data['alt'] ?? '';
 		$ImgLoaderSet = new ImgLoaderSet($src, $Automad);
 
-		// Note that the "src" attribute must be included in order to be able
-		// to find the original source using Str::findFirstImage.
 		$img = <<<HTML
-			<am-img-loader 
-				src="$src" 
+			<am-img-loader
 				alt="$alt"
 				width="{$ImgLoaderSet->width}" 
 				height="{$ImgLoaderSet->height}" 
 				image="{$ImgLoaderSet->image}" 
 				preload="{$ImgLoaderSet->preload}"
-			><noscript><img src="$src" alt="$alt" loading="lazy"></noscript></am-img-loader>
+			><noscript><img src="$ImgLoaderSet->image" alt="$alt" loading="lazy"></noscript></am-img-loader>
 			HTML;
 		$caption = '';
 

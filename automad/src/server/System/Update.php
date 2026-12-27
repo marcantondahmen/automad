@@ -53,8 +53,10 @@ defined('AUTOMAD') or die('Direct access not permitted!');
  * @license See LICENSE.md for license information
  */
 class Update {
-	const DOWNLOAD_URL = 'https://github.com/' . AM_UPDATE_REPO . '/archive/' . AM_UPDATE_BRANCH . '.zip';
-	const RAW_URL = 'https://raw.githubusercontent.com/' . AM_UPDATE_REPO . '/' . AM_UPDATE_BRANCH;
+	const BASE_URL = 'https://get.automad.org/v2';
+	const COMPOSER_URL = self::BASE_URL . '/composer';
+	const DOWNLOAD_URL = self::BASE_URL . '/download';
+	const VERSION_URL = self::BASE_URL . '/version';
 
 	/**
 	 * The update timestamp.
@@ -67,7 +69,7 @@ class Update {
 	 * @return string Version number or false on error.
 	 */
 	public static function getVersion(): string {
-		$version = trim(Fetch::request(Update::RAW_URL . '/VERSION'));
+		$version = trim(Fetch::request(Update::VERSION_URL));
 
 		Debug::log($version);
 
@@ -222,8 +224,16 @@ class Update {
 		FileSystem::makeDir(dirname($archive));
 
 		if (!Fetch::download(Update::DOWNLOAD_URL, $archive)) {
-			$archive = null;
 			self::log('Download failed!');
+
+			return null;
+		}
+
+		if ((new \ZipArchive())->open($archive) !== true) {
+			unlink($archive);
+			self::log('Invalid archive!');
+
+			return null;
 		}
 
 		return $archive;
@@ -236,9 +246,7 @@ class Update {
 	 */
 	private static function higherPHPVersionRequired(): string {
 		$requiredVersion = '';
-		$composerFileUrl = Update::RAW_URL . '/composer.json';
-
-		$composerJson = Fetch::request($composerFileUrl);
+		$composerJson = Fetch::request(Update::COMPOSER_URL);
 
 		if (!$composerJson) {
 			return $requiredVersion;
@@ -318,7 +326,7 @@ class Update {
 		$zip = new \ZipArchive();
 		$itemsMatchRegex = '/^[\w\-]+(' . addcslashes(implode('|', $items), '/') . ')/';
 
-		if ($zip->open($archive)) {
+		if ($zip->open($archive) === true) {
 			// Iterate over zip entries and unpack item in case
 			// the name matches on of the update items.
 			for ($i = 0; $i < $zip->numFiles; $i++) {

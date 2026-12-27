@@ -175,7 +175,7 @@ const draftsData = (): JumpbarItemData[] => {
  * @returns the jumpbar autocompletion data array
  */
 const packagesData = (): JumpbarItemData[] => {
-	return [
+	const data: JumpbarItemData[] = [
 		{
 			target: `${routes.packages}?section=${Section.packages}`,
 			value: App.text('packagesSwitcherTitle'),
@@ -183,14 +183,19 @@ const packagesData = (): JumpbarItemData[] => {
 			icon: 'box-seam',
 			cls: [CSS.modalJumpbarDividerPackages],
 		},
-		{
+	];
+
+	if (App.packageRepositoriesEnabled) {
+		data.push({
 			target: `${routes.packages}?section=${Section.repositories}`,
 			value: `${App.text('repositoriesSwitcherTitle')} (packages)`,
 			title: App.text('repositoriesSwitcherTitle'),
 			icon: 'git',
 			cls: [CSS.modalJumpbarDividerPackages],
-		},
-	];
+		});
+	}
+
+	return data;
 };
 
 /**

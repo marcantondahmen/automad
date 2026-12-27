@@ -6,13 +6,13 @@
 /shared
 /vendor
 /.env
-/.php-cs-fixer.cache
 /.phpunit.result.cache
 /.php-server.*
 /phpunit*.phar
 /psalm*.phar
 node_modules
 dist
+.php-cs-fixer.cache
 .history
 .claude
 

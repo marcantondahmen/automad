@@ -56,9 +56,10 @@ class Fetch {
 	 *
 	 * @param string $url
 	 * @param string $file
+	 * @param int $errno is set to the cURL error number, for example CURLE_FILESIZE_EXCEEDED
 	 * @return bool
 	 */
-	public static function download(string $url, string $file): bool {
+	public static function download(string $url, string $file, int &$errno = 0): bool {
 		set_time_limit(0);
 
 		$fp = fopen($file, 'w+');
@@ -72,6 +73,7 @@ class Fetch {
 			CURLOPT_FILE => $fp,
 			CURLOPT_FOLLOWLOCATION => true,
 			CURLOPT_FRESH_CONNECT => 1,
+			CURLOPT_MAXFILESIZE => intval(AM_CURL_MAX_FILESIZE * 1024 * 1024),
 			CURLOPT_PROTOCOLS => self::PROTOCOLS,
 			CURLOPT_REDIR_PROTOCOLS => self::PROTOCOLS,
 			CURLOPT_URL => $url
@@ -85,9 +87,10 @@ class Fetch {
 
 		curl_setopt_array($curl, $options);
 		curl_exec($curl);
+		$errno = curl_errno($curl);
 		fclose($fp);
 
-		if (curl_getinfo($curl, CURLINFO_HTTP_CODE) != 200 || curl_errno($curl)) {
+		if (curl_getinfo($curl, CURLINFO_HTTP_CODE) != 200 || $errno) {
 			unlink($file);
 
 			return false;
@@ -114,6 +117,7 @@ class Fetch {
 			CURLOPT_TIMEOUT => 300,
 			CURLOPT_FOLLOWLOCATION => true,
 			CURLOPT_FRESH_CONNECT => 1,
+			CURLOPT_MAXFILESIZE => intval(AM_CURL_MAX_FILESIZE * 1024 * 1024),
 			CURLOPT_PROTOCOLS => self::PROTOCOLS,
 			CURLOPT_REDIR_PROTOCOLS => self::PROTOCOLS,
 			CURLOPT_URL => $url

@@ -44,7 +44,7 @@ if (http_response_code() || !defined('STDIN')) {
 
 define('AUTOMAD', true);
 define('AUTOMAD_CONSOLE', true);
-define('AM_BASE_DIR', dirname(dirname(__FILE__)));
+define('AM_BASE_DIR', dirname(__DIR__));
 define('AM_BASE_URL', '');
 define('AM_SERVER', '');
 

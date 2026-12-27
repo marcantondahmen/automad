@@ -195,6 +195,15 @@ export class App {
 	}
 
 	/**
+	 * True if packages can be installed from private repositories.
+	 *
+	 * @static
+	 */
+	static get packageRepositoriesEnabled(): boolean {
+		return App.getState('packageRepositoriesEnabled');
+	}
+
+	/**
 	 * The pages array used to build the nav tree.
 	 *
 	 * @static
@@ -291,6 +300,15 @@ export class App {
 	 */
 	static get system(): SystemSettings {
 		return App.getState('system');
+	}
+
+	/**
+	 * The maximum size in MB for uploaded files.
+	 *
+	 * @static
+	 */
+	static get uploadMaxFilesize(): number {
+		return App.getState('uploadMaxFilesize');
 	}
 
 	/**

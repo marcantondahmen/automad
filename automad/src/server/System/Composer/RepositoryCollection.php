@@ -75,7 +75,7 @@ class RepositoryCollection {
 		}
 
 		foreach ($config['repositories'] as $repo) {
-			if ($name == $repo['package']['name']) {
+			if ($name == ($repo['package']['name'] ?? '')) {
 				$Messenger->setError(Text::get('repositoryAlreadyExistsError'));
 
 				return false;
@@ -230,6 +230,11 @@ class RepositoryCollection {
 		}
 
 		foreach ($config['repositories'] as $index => $repo) {
+			// Skip repositories that are not managed by the dashboard.
+			if (!isset($repo['package'])) {
+				continue;
+			}
+
 			if (isset($repo['package']['platform']) && isset($repo['package']['repositoryUrl']) && isset($repo['package']['branch'])) {
 				if ($name == $repo['package']['name']) {
 					$RepositoryAdapter = self::getRepositoryAdapter(

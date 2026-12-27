@@ -334,8 +334,7 @@ class Routes {
 	}
 
 	/**
-	 * Register the MCP resource route, the AI catalog route and the server card route
-	 * (including its former `/.well-known/` URLs).
+	 * Register the MCP resource route, the AI catalog route and the server card route.
 	 *
 	 * @param Router $Router
 	 */
@@ -355,12 +354,6 @@ class Routes {
 		$Router->register(
 			str_replace('.', '\.', Card::CATALOG_PATH),
 			array(McpController::class, 'catalog'),
-			AM_MCP_SERVER_ENABLED
-		);
-
-		$Router->register(
-			'/\.well-known/mcp(/server-card)?\.json',
-			array(McpController::class, 'serverCard'),
 			AM_MCP_SERVER_ENABLED
 		);
 	}

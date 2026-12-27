@@ -107,7 +107,9 @@ export class SwitcherComponent extends BaseComponent {
 			SwitcherLinkComponent.TAG_NAME,
 			this
 		).forEach((link) => {
-			sections.push(link.getAttribute(Attr.section));
+			if (!link.hasAttribute('disabled')) {
+				sections.push(link.getAttribute(Attr.section));
+			}
 		});
 
 		if (sections.indexOf(activeSection) == -1) {

@@ -89,7 +89,7 @@ class Update extends AbstractCommand {
 		}
 
 		echo Console::clr('heading', 'Automad version ' . App::VERSION) . PHP_EOL;
-		echo Console::clr('code', 'Update branch is ' . AM_UPDATE_BRANCH) . PHP_EOL;
+		echo Console::clr('code', 'Update server is ' . \Automad\System\Update::BASE_URL) . PHP_EOL;
 
 		$updateVersion = \Automad\System\Update::getVersion();
 		$Messenger = new Messenger();

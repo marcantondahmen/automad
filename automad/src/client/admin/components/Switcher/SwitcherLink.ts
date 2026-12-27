@@ -86,7 +86,7 @@ export class SwitcherLinkComponent extends BaseComponent {
 	 * Set the active section.
 	 */
 	select(): void {
-		if (App.navigationIsLocked) {
+		if (App.navigationIsLocked || this.hasAttribute('disabled')) {
 			return;
 		}
 

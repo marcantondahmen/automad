@@ -72,6 +72,7 @@ class AppController {
 				'dashboard' => AM_BASE_INDEX . AM_PAGE_DASHBOARD,
 				'envKeys' => Config::$envKeys,
 				'languages' => self::getLanguages(),
+				'packageRepositoriesEnabled' => AM_PACKAGE_REPOSITORIES_ENABLED,
 				'reservedFields' => Fields::$reserved,
 				'fileTypes' => array(
 					'image' => FileSystem::FILE_TYPES_IMAGE,

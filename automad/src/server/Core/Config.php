@@ -59,7 +59,7 @@ class Config {
 		'AM_CACHE_ENABLED',
 		'AM_CACHE_LIFETIME',
 		'AM_CACHE_MONITOR_DELAY',
-		'AM_CLOUD_MODE_ENABLED',
+		'AM_CURL_MAX_FILESIZE',
 		'AM_DEBUG_BROWSER',
 		'AM_DEBUG_ENABLED',
 		'AM_DEBUG_LOG_MAX_SIZE',
@@ -77,8 +77,11 @@ class Config {
 		'AM_MCP_SERVER_ENABLED',
 		'AM_MCP_SERVER_URL',
 		'AM_OPEN_BASEDIR_ENABLED',
+		'AM_PACKAGE_FILTER_REGEX',
+		'AM_PACKAGE_REPOSITORIES_ENABLED',
 		'AM_PASSWORD_MIN_LENGTH',
-		'AM_PASSWORD_REQUIRED_CHARS'
+		'AM_PASSWORD_REQUIRED_CHARS',
+		'AM_UPLOAD_MAX_FILESIZE'
 	);
 
 	/**
@@ -220,6 +223,8 @@ class Config {
 		// Define all constants which are not defined yet by the config file.
 		// DIR
 		self::set('AM_DIR_PAGES', '/pages');
+		// Note that the shared directory is not configurable. The "/shared" path is also hardcoded in the dashboard
+		// and in the server rules. The constant is only overridden in tests.
 		self::set('AM_DIR_SHARED', '/shared');
 		self::set('AM_DIR_PACKAGES', '/packages');
 		self::set('AM_DIR_CACHE', '/cache');
@@ -266,13 +271,16 @@ class Config {
 
 		// UPDATE
 		self::set('AM_UPDATE_ITEMS', '/automad, /lib, /index.php');
-		self::set('AM_UPDATE_BRANCH', 'v2');
-		self::set('AM_UPDATE_REPO', 'automadcms/automad-dist');
 		self::set('AM_UPDATE_TEMP', AM_BASE_DIR . AM_DIR_CACHE . '/update');
 
 		// Packagist
 		self::set('AM_PACKAGE_REGISTRY', 'https://registry.automad.org/2.0.0-alpha.43.json');
-		self::set('AM_PACKAGE_FILTER_REGEX', '.');
+
+		// Only allow public packages with a matching name. Private repositories are not filtered.
+		self::set('AM_PACKAGE_FILTER_REGEX', '^(automad|dahmen|revitron)/');
+
+		// Allow installing packages from private GitHub or GitLab repositories.
+		self::set('AM_PACKAGE_REPOSITORIES_ENABLED', true);
 
 		// I18n
 		self::set('AM_I18N_ENABLED', false);
@@ -306,6 +314,12 @@ class Config {
 
 		// Disk quota in MB
 		self::set('AM_DISK_QUOTA', 0);
+
+		// Maximum size in MB for files that are uploaded using the dashboard. Use 0 to disable the limit.
+		self::set('AM_UPLOAD_MAX_FILESIZE', 512);
+
+		// Maximum size in MB for files and responses that are fetched using cURL. Use 0 to disable the limit.
+		self::set('AM_CURL_MAX_FILESIZE', AM_UPLOAD_MAX_FILESIZE);
 
 		// Disable cookie consent banner.
 		self::set('AM_CONSENT_CHECK_ENABLED', true);

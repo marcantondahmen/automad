@@ -272,7 +272,7 @@ class History {
 	}
 
 	/**
-	 * Slice a set of version to the latest 5.
+	 * Slice a set of revisions to the latest 10.
 	 *
 	 * @param array $set
 	 * @return array
@@ -280,7 +280,7 @@ class History {
 	private function sliceRevisions(array $set): array {
 		krsort($set);
 
-		return array_slice($set, 0, 5);
+		return array_slice($set, 0, 10);
 	}
 
 	/**

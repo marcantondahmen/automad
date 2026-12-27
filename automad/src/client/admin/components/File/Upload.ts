@@ -101,10 +101,14 @@ class UploadComponent extends BaseComponent {
 			hiddenInputContainer: this,
 			uploadMultiple: false,
 			parallelUploads: 2,
-			maxFilesize: 512,
+			maxFilesize: App.uploadMaxFilesize,
 			acceptedFiles: acceptedFiles,
 			previewsContainer: this.queue,
 			addRemoveLinks: true,
+			dictFileTooBig: App.text('uploadMaxFilesizeError').replace(
+				'{}',
+				String(App.uploadMaxFilesize)
+			),
 			dictInvalidFileType: App.text('unsupportedFileTypeError'),
 			dictCancelUpload: App.text('cancel'),
 			dictUploadCanceled: App.text('uploadCancelled'),

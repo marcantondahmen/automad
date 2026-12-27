@@ -63,6 +63,11 @@ class PackageManagerController {
 	 */
 	public static function addRepository(): Response {
 		$Response = new Response();
+
+		if (!AM_PACKAGE_REPOSITORIES_ENABLED) {
+			return $Response->setError(Text::get('repositoriesDisabled'));
+		}
+
 		$Messenger = new Messenger();
 		$Composer = new Composer();
 
@@ -157,7 +162,7 @@ class PackageManagerController {
 			return $Response;
 		}
 
-		if (!Package::isValidPackageName($package)) {
+		if (!Package::isAllowedPackageName($package)) {
 			return $Response;
 		}
 
@@ -184,7 +189,7 @@ class PackageManagerController {
 		$Response = new Response();
 		$package = Request::post('package');
 
-		if (!Package::isValidPackageName($package)) {
+		if (!Package::isAllowedPackageName($package)) {
 			return $Response;
 		}
 
@@ -215,6 +220,11 @@ class PackageManagerController {
 	 */
 	public static function removeRepository(): Response {
 		$Response = new Response();
+
+		if (!AM_PACKAGE_REPOSITORIES_ENABLED) {
+			return $Response->setError(Text::get('repositoriesDisabled'));
+		}
+
 		$name = Request::post('name');
 
 		if (!Package::isValidPackageName($name)) {
@@ -243,6 +253,11 @@ class PackageManagerController {
 	 */
 	public static function resetAuth(): Response {
 		$Response = new Response();
+
+		if (!AM_PACKAGE_REPOSITORIES_ENABLED) {
+			return $Response->setError(Text::get('repositoriesDisabled'));
+		}
+
 		$Auth = Auth::get();
 
 		if ($Auth->reset()) {
@@ -259,6 +274,11 @@ class PackageManagerController {
 	 */
 	public static function saveAuth(): Response {
 		$Response = new Response();
+
+		if (!AM_PACKAGE_REPOSITORIES_ENABLED) {
+			return $Response->setError(Text::get('repositoriesDisabled'));
+		}
+
 		$Auth = Auth::get();
 
 		if ($githubToken = Request::post('githubToken')) {
@@ -289,7 +309,7 @@ class PackageManagerController {
 		$Response = new Response();
 
 		if ($package = Request::post('package')) {
-			if (!Package::isValidPackageName($package)) {
+			if (!Package::isAllowedPackageName($package)) {
 				return $Response;
 			}
 
@@ -358,6 +378,11 @@ class PackageManagerController {
 	 */
 	public static function updateRepository(): Response {
 		$Response = new Response();
+
+		if (!AM_PACKAGE_REPOSITORIES_ENABLED) {
+			return $Response->setError(Text::get('repositoriesDisabled'));
+		}
+
 		$name = Request::post('name');
 
 		if (!Package::isValidPackageName($name)) {

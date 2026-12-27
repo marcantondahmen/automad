@@ -101,6 +101,7 @@ class State {
 
 		$data = array(
 			'allowedFileTypes' => FileUtils::allowedFileTypes(),
+			'uploadMaxFilesize' => AM_UPLOAD_MAX_FILESIZE,
 			'contentFields' => $this->getContentFields($themes),
 			'mainTheme' => $Automad->Shared->get(Fields::THEME),
 			'pages' => $Automad->getNavigationMetaData(),

@@ -17,6 +17,8 @@ define('AM_I18N_ENABLED', false);
 define('AM_REQUEST', '/page');
 define('AM_SERVER', 'http://localhost');
 define('AM_DEBUG_ENABLED', false);
+define('AM_PACKAGE_FILTER_REGEX', '^(automad|dahmen|revitron)/');
+define('AM_UPLOAD_MAX_FILESIZE', 1);
 define('AM_VERSION', '0.0.0');
 
 require_once AM_BASE_DIR . '/automad/src/server/Autoload.php';

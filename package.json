@@ -1,6 +1,6 @@
 {
   "name": "automad",
-  "version": "2.0.0-beta.78",
+  "version": "2.0.0-beta.79",
   "description": "Automad",
   "author": "Marc Anton Dahmen",
   "private": true,
@@ -25,6 +25,7 @@
     "server:start": "bash bin/server.sh start",
     "server:stop": "bash bin/server.sh stop",
     "test": "npm run phpunit && npm run psalm && npm run typecheck && npm run vitest",
+    "test:updates": "bash bin/test-updates.sh",
     "typecheck": "tsc --noEmit",
     "typecheck:watch": "tsc --noEmit --watch",
     "unused": "bash bin/find-unused.sh",

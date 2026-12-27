@@ -75,9 +75,14 @@ export class PackagesComponent extends BaseDashboardLayoutComponent {
 				{
 					title: App.text('repositoriesSwitcherTitle'),
 					section: Section.repositories,
+					disabled: !App.packageRepositoriesEnabled,
 				},
 			],
 		};
+
+		const repositoriesCardState = App.packageRepositoriesEnabled
+			? ''
+			: `disabled ${Attr.tooltip}="${App.text('repositoriesDisabled')}" ${Attr.tooltipOptions}="placement:top"`;
 
 		return html`
 			<am-breadcrumbs-route
@@ -112,6 +117,7 @@ export class PackagesComponent extends BaseDashboardLayoutComponent {
 							<am-switcher-link
 								class="${CSS.card} ${CSS.cardHover}"
 								${Attr.section}="${Section.repositories}"
+								${repositoriesCardState}
 							>
 								<span class="${CSS.cardIcon}">
 									<i class="bi bi-git"></i>
@@ -131,9 +137,15 @@ export class PackagesComponent extends BaseDashboardLayoutComponent {
 						<p>${App.text('packagesInfo')}</p>
 						<am-package-list></am-package-list>
 					</am-switcher-section>
-					<am-switcher-section name="${Section.repositories}">
-						<am-repository-list></am-repository-list>
-					</am-switcher-section>
+					${App.packageRepositoriesEnabled
+						? html`
+								<am-switcher-section
+									name="${Section.repositories}"
+								>
+									<am-repository-list></am-repository-list>
+								</am-switcher-section>
+							`
+						: ''}
 				</div>
 			</section>
 		`;

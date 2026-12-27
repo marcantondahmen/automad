@@ -82,7 +82,7 @@ class PackageCollection {
 		$packages = json_decode($apiResponse, true);
 		$packages = array_values(
 			array_filter($packages, function (array $package) {
-				return Package::isValidPackageName($package['name']);
+				return Package::isAllowedPackageName($package['name']);
 			})
 		);
 		$outdated = array();
