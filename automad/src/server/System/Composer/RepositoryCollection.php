@@ -125,7 +125,7 @@ class RepositoryCollection {
 			);
 		}, $config['repositories']);
 
-		return array_filter($repos, function ($repo) { return !empty($repo); });
+		return array_values(array_filter($repos, function ($repo) { return !empty($repo); }));
 	}
 
 	/**
