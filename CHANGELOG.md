@@ -1,8 +1,16 @@
 # Changelog
 
-## [v2.0.0-beta.79](https://github.com/marcantondahmen/automad/commit/8150a54d05039748a616cca9d8529fccccd40f27)
+## [v2.0.0-beta.80](https://github.com/marcantondahmen/automad/commit/775fa97d4d0b4414c2d96426f85955ed6c94abcb)
 
-Sun, 27 Dec 2026 17:19:17 +0100
+Mon, 28 Dec 2026 13:04:46 +0100
+
+### Bugfixes
+
+- fix listing of installed private repositories ([775fa97d4](https://github.com/marcantondahmen/automad/commit/775fa97d4d0b4414c2d96426f85955ed6c94abcb))
+
+## [v2.0.0-beta.79](https://github.com/marcantondahmen/automad/commit/78c9cf781c05e769409022f43cf9efe4f0eb0423)
+
+Sun, 27 Dec 2026 17:28:53 +0100
 
 ### New Features
 
